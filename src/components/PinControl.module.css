@@ -1,0 +1,214 @@
+.container {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Idle / drop-mode pill */
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  background: var(--color-surface);
+  border: 1px solid var(--color-teal-border);
+  border-radius: 10px;
+  height: 44px;
+  padding: 0 0.9em;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text);
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.pill:hover {
+  background: var(--color-surface-2);
+}
+
+.pillActive {
+  background: var(--color-teal);
+  color: var(--color-bg);
+  border-color: var(--color-teal);
+}
+
+.pillActive:hover {
+  opacity: 0.9;
+}
+
+/* GPS locate button */
+.locateBtn {
+  background: var(--color-surface);
+  border: 1px solid var(--color-teal-border);
+  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+  color: var(--color-teal);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  font-family: inherit;
+}
+
+.locateBtn:hover {
+  background: var(--color-teal-dim);
+}
+
+/* Active filter pill (pin placed) */
+.filterPill {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  background: var(--color-surface);
+  border: 1px solid var(--color-teal-border);
+  border-radius: 10px;
+  height: 44px;
+  padding: 0 0.6em 0 0.85em;
+  min-width: 200px;
+}
+
+.filterIcon {
+  color: var(--color-teal);
+  flex-shrink: 0;
+}
+
+.slider {
+  flex: 1;
+  min-width: 80px;
+  height: 4px;
+  accent-color: var(--color-teal);
+  cursor: pointer;
+}
+
+/* Editable radius number input */
+.radiusInput {
+  width: 3ch;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--color-teal-border);
+  color: var(--color-teal);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-family: inherit;
+  text-align: center;
+  padding: 0;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.radiusInput::-webkit-outer-spin-button,
+.radiusInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+
+.radiusInput:focus {
+  border-bottom-color: var(--color-teal);
+}
+
+.kmLabel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-teal);
+  font-family: inherit;
+}
+
+/* Confirm button */
+.confirmBtn {
+  flex-shrink: 0;
+  background: var(--color-teal);
+  border: none;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  color: var(--color-bg);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.12s;
+  font-family: inherit;
+}
+
+.confirmBtn:hover {
+  opacity: 0.85;
+}
+
+/* Confirmed compact pill */
+.confirmedPill {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  background: var(--color-surface);
+  border: 1px solid var(--color-teal-border);
+  border-radius: 10px;
+  height: 44px;
+  padding: 0 0.6em 0 0.85em;
+}
+
+.confirmedLabel {
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-teal);
+  font-family: inherit;
+}
+
+/* Edit button */
+.editBtn {
+  flex-shrink: 0;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  color: var(--color-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, color 0.12s;
+  font-family: inherit;
+}
+
+.editBtn:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+/* List toggle button */
+.listBtn {
+  background: var(--color-surface);
+  border: 1px solid var(--color-teal-border);
+  border-radius: 10px;
+  height: 44px;
+  padding: 0 0.65rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+  color: var(--color-text);
+  transition: opacity 0.15s;
+  white-space: nowrap;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+
+.listBtn:active {
+  opacity: 0.7;
+}
+
+.listCount {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  font-size: 0.8em;
+}

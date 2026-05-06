@@ -1,16 +1,13 @@
 import { useState } from 'react'
-import { List } from '@phosphor-icons/react'
 import type { City } from '../cities'
 import CitySwitcher from './CitySwitcher'
 import styles from './Wordmark.module.css'
 
 interface Props {
   city: City
-  total: number
-  onToggleSidebar: () => void
 }
 
-export default function Wordmark({ city, total, onToggleSidebar }: Props) {
+export default function Wordmark({ city }: Props) {
   const [switcherOpen, setSwitcherOpen] = useState(false)
 
   return (
@@ -31,14 +28,6 @@ export default function Wordmark({ city, total, onToggleSidebar }: Props) {
           />
         )}
       </div>
-      <button
-        className={styles.iconBtn}
-        onClick={onToggleSidebar}
-        aria-label="Toggle playground list"
-      >
-        <List size={18} weight="bold" />
-        <span className={styles.count}>{total}</span>
-      </button>
     </div>
   )
 }

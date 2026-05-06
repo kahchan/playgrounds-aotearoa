@@ -2,11 +2,12 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 import {
   Sun, Moon, GlobeHemisphereWest, X,
   CaretRight, ArrowDown, ArrowUp, Crosshair,
-  ArrowsClockwise, NavigationArrow, Flag,
+  ArrowsClockwise, NavigationArrow, Flag, MapPin,
 } from '@phosphor-icons/react'
 
 import type { Playground } from '../types'
 import type { RouteMode } from '../hooks/useRoute'
+import { haversineKm } from '../lib/geo'
 import styles from './Sidebar.module.css'
 
 interface Props {
@@ -28,6 +29,9 @@ interface Props {
   routeMode?: RouteMode
   routeFetchState?: 'idle' | 'loading' | 'ready' | 'error'
   onSetRouteMode?: (mode: RouteMode) => void
+  pinLocation: { lat: number; lng: number } | null
+  radiusKm: number
+  onClearPin: () => void
 }
 
 interface SuburbGroup {
@@ -54,6 +58,9 @@ export default function Sidebar({
   routeMode = 'off',
   routeFetchState = 'idle',
   onSetRouteMode,
+  pinLocation,
+  radiusKm,
+  onClearPin,
 }: Props) {
   const [expandedSuburbs, setExpandedSuburbs] = useState<Set<string>>(new Set())
   const [flashId, setFlashId] = useState<string | null>(null)
@@ -73,6 +80,13 @@ export default function Sidebar({
         playgrounds: [...pgs].sort((a, b) => a.name.localeCompare(b.name)),
       }))
   }, [playgrounds])
+
+  const sortedByDistance = useMemo(() => {
+    if (!pinLocation) return null
+    return [...playgrounds]
+      .map((p) => ({ ...p, distKm: haversineKm(p.lat, p.lng, pinLocation.lat, pinLocation.lng) }))
+      .sort((a, b) => a.distKm - b.distKm)
+  }, [playgrounds, pinLocation])
 
   useEffect(() => {
     if (suburbGroups.length > 0 && expandedSuburbs.size === 0) {
@@ -107,6 +121,10 @@ export default function Sidebar({
     })
   }
 
+  function fmtDist(km: number) {
+    return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`
+  }
+
   const isRouteLoading = routeFetchState === 'loading'
   const isRouteError = routeFetchState === 'error'
   const routeOn = routeMode !== 'off'
@@ -114,6 +132,57 @@ export default function Sidebar({
 
   const ThemeIcon = dark ? Moon : Sun
   const themeLabel = dark ? 'Switch to light mode' : 'Switch to dark mode'
+
+  function renderItem(p: Playground & { distKm?: number }) {
+    return (
+      <li
+        key={p.id}
+        ref={(el) => {
+          if (el) itemRefs.current.set(p.id, el)
+          else itemRefs.current.delete(p.id)
+        }}
+      >
+        <div
+          className={[
+            styles.item,
+            flashId === p.id ? styles.itemFlash : '',
+            selectedId === p.id ? styles.itemSelected : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
+          <div
+            className={styles.itemMain}
+            onClick={() => onSelectPlayground(p)}
+          >
+            <span className={styles.dot} />
+            <span className={styles.itemName}>{p.name}</span>
+            {p.distKm !== undefined && (
+              <span className={styles.itemDist}>{fmtDist(p.distKm)}</span>
+            )}
+          </div>
+          {routeOrder && (
+            <>
+              <button
+                className={`${styles.pinStartBtn} ${pinnedStartId === p.id ? styles.pinStartBtnActive : ''}`}
+                onClick={(e) => { e.stopPropagation(); onTogglePinStart(p.id) }}
+                title={pinnedStartId === p.id ? 'Clear start point' : 'Set as route start'}
+              >
+                <NavigationArrow size={14} weight={pinnedStartId === p.id ? 'fill' : 'regular'} />
+              </button>
+              <button
+                className={`${styles.pinEndBtn} ${pinnedEndId === p.id ? styles.pinEndBtnActive : ''}`}
+                onClick={(e) => { e.stopPropagation(); onTogglePinEnd(p.id) }}
+                title={pinnedEndId === p.id ? 'Clear end point' : 'Set as route end'}
+              >
+                <Flag size={14} weight={pinnedEndId === p.id ? 'fill' : 'regular'} />
+              </button>
+            </>
+          )}
+        </div>
+      </li>
+    )
+  }
 
   return (
     <>
@@ -123,7 +192,9 @@ export default function Sidebar({
           <div className={styles.headerRow1}>
             <div className={styles.headerText}>
               <span className={styles.title}>Playgrounds</span>
-              <span className={styles.progress}>{playgrounds.length} total</span>
+              <span className={styles.progress}>
+                {playgrounds.length} {pinLocation ? 'nearby' : 'total'}
+              </span>
             </div>
             <div className={styles.headerIcons}>
               <button
@@ -149,6 +220,7 @@ export default function Sidebar({
               </button>
             </div>
           </div>
+
           {onSetRouteMode && (
             <div className={styles.headerRow2}>
               <button
@@ -191,75 +263,47 @@ export default function Sidebar({
           )}
         </div>
 
+        {pinLocation && (
+          <div className={styles.filterBanner}>
+            <MapPin size={12} weight="fill" />
+            <span>{playgrounds.length} playground{playgrounds.length !== 1 ? 's' : ''} within {radiusKm} km</span>
+            <button className={styles.filterClear} onClick={onClearPin} title="Clear filter">
+              <X size={11} weight="bold" />
+            </button>
+          </div>
+        )}
+
         <div className={styles.body}>
-          {suburbGroups.map(({ suburb, playgrounds: pgs }) => {
-            const isExpanded = expandedSuburbs.has(suburb)
-            return (
-              <div key={suburb} className={styles.suburbSection}>
-                <button
-                  className={styles.suburbHeader}
-                  onClick={() => toggleSuburb(suburb)}
-                >
-                  <CaretRight
-                    size={14}
-                    weight="bold"
-                    className={`${styles.chevron} ${isExpanded ? styles.chevronOpen : ''}`}
-                  />
-                  <span className={styles.suburbName}>{suburb}</span>
-                  <span className={styles.suburbCount}>{pgs.length}</span>
-                </button>
-                {isExpanded && (
-                  <ul className={styles.suburbList}>
-                    {pgs.map((p) => (
-                      <li
-                        key={p.id}
-                        ref={(el) => {
-                          if (el) itemRefs.current.set(p.id, el)
-                          else itemRefs.current.delete(p.id)
-                        }}
-                      >
-                        <div
-                          className={[
-                            styles.item,
-                            flashId === p.id ? styles.itemFlash : '',
-                            selectedId === p.id ? styles.itemSelected : '',
-                          ]
-                            .filter(Boolean)
-                            .join(' ')}
-                        >
-                          <div
-                            className={styles.itemMain}
-                            onClick={() => onSelectPlayground(p)}
-                          >
-                            <span className={styles.dot} />
-                            <span className={styles.itemName}>{p.name}</span>
-                          </div>
-                          {routeOrder && (
-                            <>
-                              <button
-                                className={`${styles.pinStartBtn} ${pinnedStartId === p.id ? styles.pinStartBtnActive : ''}`}
-                                onClick={(e) => { e.stopPropagation(); onTogglePinStart(p.id) }}
-                                title={pinnedStartId === p.id ? 'Clear start point' : 'Set as route start'}
-                              >
-                                <NavigationArrow size={14} weight={pinnedStartId === p.id ? 'fill' : 'regular'} />
-                              </button>
-                              <button
-                                className={`${styles.pinEndBtn} ${pinnedEndId === p.id ? styles.pinEndBtnActive : ''}`}
-                                onClick={(e) => { e.stopPropagation(); onTogglePinEnd(p.id) }}
-                                title={pinnedEndId === p.id ? 'Clear end point' : 'Set as route end'}
-                              >
-                                <Flag size={14} weight={pinnedEndId === p.id ? 'fill' : 'regular'} />
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )
-          })}
+          {pinLocation && sortedByDistance ? (
+            <ul className={styles.flatList}>
+              {sortedByDistance.map((p) => renderItem(p))}
+            </ul>
+          ) : (
+            suburbGroups.map(({ suburb, playgrounds: pgs }) => {
+              const isExpanded = expandedSuburbs.has(suburb)
+              return (
+                <div key={suburb} className={styles.suburbSection}>
+                  <button
+                    className={styles.suburbHeader}
+                    onClick={() => toggleSuburb(suburb)}
+                  >
+                    <CaretRight
+                      size={14}
+                      weight="bold"
+                      className={`${styles.chevron} ${isExpanded ? styles.chevronOpen : ''}`}
+                    />
+                    <span className={styles.suburbName}>{suburb}</span>
+                    <span className={styles.suburbCount}>{pgs.length}</span>
+                  </button>
+                  {isExpanded && (
+                    <ul className={styles.suburbList}>
+                      {pgs.map((p) => renderItem(p))}
+                    </ul>
+                  )}
+                </div>
+              )
+            })
+          )}
         </div>
       </aside>
     </>

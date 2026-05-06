@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Playground } from './types'
 import type { City } from './cities'
 import { useCity } from './hooks/useCity'
 import { useDarkMode } from './hooks/useDarkMode'
 import { useRoute } from './hooks/useRoute'
+import { haversineKm } from './lib/geo'
 import MapView from './components/MapView'
 import Wordmark from './components/Wordmark'
 import Sidebar from './components/Sidebar'
+import PinControl from './components/PinControl'
 import Landing from './components/Landing'
 import styles from './App.module.css'
 
@@ -33,6 +35,10 @@ function CityMap({ city }: { city: City }) {
     seq: number
   } | null>(null)
 
+  const [pinLocation, setPinLocation] = useState<{ lat: number; lng: number } | null>(null)
+  const [radiusKm, setRadiusKm] = useState(2)
+  const [pinDropMode, setPinDropMode] = useState(false)
+
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}${city.dataPath}`)
       .then((r) => r.json())
@@ -40,13 +46,49 @@ function CityMap({ city }: { city: City }) {
       .catch((err) => console.error('Failed to load playgrounds:', err))
   }, [city.dataPath])
 
+  const filteredPlaygrounds = useMemo(() => {
+    if (!pinLocation) return playgrounds
+    return playgrounds.filter(
+      (p) => haversineKm(p.lat, p.lng, pinLocation.lat, pinLocation.lng) <= radiusKm,
+    )
+  }, [playgrounds, pinLocation, radiusKm])
+
   const {
     mode: routeMode,
     setMode: setRouteMode,
     fetchState: routeFetchState,
     geoJSON: routeGeoJSON,
     orderedIds: routeOrderedIds,
-  } = useRoute(playgrounds, pinnedEndId, pinnedStartId)
+  } = useRoute(filteredPlaygrounds, pinnedEndId, pinnedStartId)
+
+  function handleMapClick(lat: number, lng: number) {
+    setPinLocation({ lat, lng })
+    setPinDropMode(false)
+  }
+
+  function handleClearPin() {
+    setPinLocation(null)
+    setPinDropMode(false)
+  }
+
+  function handleLocateMe() {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setPinLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+        setPinDropMode(false)
+      },
+      () => {},
+    )
+  }
+
+  function handleTogglePinDrop() {
+    if (pinLocation) {
+      setPinLocation(null)
+      setPinDropMode(true)
+    } else {
+      setPinDropMode((m) => !m)
+    }
+  }
 
   function handleMarkerClick(playground: Playground) {
     setSelected(playground)
@@ -62,7 +104,7 @@ function CityMap({ city }: { city: City }) {
     setSelected(playground)
     const routeIdx = routeOrderedIds.indexOf(playground.id)
     const nextId = routeIdx >= 0 ? routeOrderedIds[routeIdx + 1] : undefined
-    const nextPg = nextId ? playgrounds.find((p) => p.id === nextId) : undefined
+    const nextPg = nextId ? filteredPlaygrounds.find((p) => p.id === nextId) : undefined
     setMapFlyTarget((prev) => ({
       lat: playground.lat,
       lng: playground.lng,
@@ -76,7 +118,7 @@ function CityMap({ city }: { city: City }) {
   return (
     <div className={styles.app}>
       <MapView
-        playgrounds={playgrounds}
+        playgrounds={filteredPlaygrounds}
         onMarkerClick={handleMarkerClick}
         mapTheme={mapTheme}
         routeGeoJSON={routeGeoJSON}
@@ -85,14 +127,24 @@ function CityMap({ city }: { city: City }) {
         flyTarget={mapFlyTarget}
         center={city.center}
         zoom={city.zoom}
+        pinDropMode={pinDropMode}
+        pinLocation={pinLocation}
+        radiusKm={radiusKm}
+        onMapClick={handleMapClick}
       />
-      <Wordmark
-        city={city}
-        total={playgrounds.length}
+      <Wordmark city={city} />
+      <PinControl
+        pinDropMode={pinDropMode}
+        onTogglePinDrop={handleTogglePinDrop}
+        pinLocation={pinLocation}
+        radiusKm={radiusKm}
+        onSetRadius={setRadiusKm}
+        onLocateMe={handleLocateMe}
         onToggleSidebar={() => setSidebarOpen((o) => !o)}
+        total={filteredPlaygrounds.length}
       />
       <Sidebar
-        playgrounds={playgrounds}
+        playgrounds={filteredPlaygrounds}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onSelectPlayground={handleSidebarSelect}
@@ -110,6 +162,9 @@ function CityMap({ city }: { city: City }) {
         routeMode={routeMode}
         routeFetchState={routeFetchState}
         onSetRouteMode={import.meta.env.VITE_ORS_KEY ? setRouteMode : undefined}
+        pinLocation={pinLocation}
+        radiusKm={radiusKm}
+        onClearPin={handleClearPin}
       />
     </div>
   )

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { FeatureCollection, LineString } from 'geojson'
 import type { Playground } from '../types'
+import { circlePolygon } from '../lib/geo'
 import styles from './MapView.module.css'
 
 import type { MapTheme } from '../hooks/useDarkMode'
@@ -17,6 +18,10 @@ interface Props {
   flyTarget: { lat: number; lng: number; nextLat?: number; nextLng?: number; legIndex?: number; seq: number } | null
   center: [number, number]
   zoom: number
+  pinDropMode: boolean
+  pinLocation: { lat: number; lng: number } | null
+  radiusKm: number
+  onMapClick: (lat: number, lng: number) => void
 }
 
 function getStyleUrl(mapTheme: MapTheme, key: string): string {
@@ -44,15 +49,60 @@ function toGeoJSON(
   }
 }
 
+function toPinGeoJSON(pinLocation: { lat: number; lng: number } | null): FeatureCollection {
+  if (!pinLocation) return { type: 'FeatureCollection', features: [] }
+  return {
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [pinLocation.lng, pinLocation.lat] },
+      properties: {},
+    }],
+  }
+}
+
+function toRadiusGeoJSON(pinLocation: { lat: number; lng: number } | null, radiusKm: number): FeatureCollection {
+  if (!pinLocation) return { type: 'FeatureCollection', features: [] }
+  return {
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature',
+      geometry: { type: 'Polygon', coordinates: [circlePolygon(pinLocation.lat, pinLocation.lng, radiusKm)] },
+      properties: {},
+    }],
+  }
+}
+
 function addSourcesAndLayers(
   map: maplibregl.Map,
   onClickRef: React.RefObject<(playground: Playground) => void>,
   playgroundsRef: React.RefObject<Playground[]>,
   mapTheme: MapTheme,
+  pinDropModeRef: React.RefObject<boolean>,
 ) {
   const darkColors = mapTheme !== 'light'
   const markerColor = darkColors ? '#9b20d0' : '#6510a0'
   const routeColor = darkColors ? '#00c8d7' : '#00818c'
+
+  map.addSource('radius-circle', {
+    type: 'geojson',
+    data: { type: 'FeatureCollection', features: [] },
+  })
+
+  map.addLayer({
+    id: 'radius-fill',
+    type: 'fill',
+    source: 'radius-circle',
+    paint: { 'fill-color': routeColor, 'fill-opacity': 0.08 },
+  })
+
+  map.addLayer({
+    id: 'radius-line',
+    type: 'line',
+    source: 'radius-circle',
+    layout: { 'line-join': 'round', 'line-cap': 'round' },
+    paint: { 'line-color': routeColor, 'line-width': 2, 'line-opacity': 0.5, 'line-dasharray': [4, 3] },
+  })
 
   map.addSource('route', {
     type: 'geojson',
@@ -134,12 +184,29 @@ function addSourcesAndLayers(
     paint: { 'text-color': '#fff' },
   })
 
+  map.addSource('pin', {
+    type: 'geojson',
+    data: { type: 'FeatureCollection', features: [] },
+  })
+
+  map.addLayer({
+    id: 'pin-circle',
+    type: 'circle',
+    source: 'pin',
+    paint: {
+      'circle-radius': 10,
+      'circle-color': routeColor,
+      'circle-stroke-width': 3,
+      'circle-stroke-color': '#fff',
+    },
+  })
+
   for (const layer of ['clusters', 'markers', 'route-number']) {
     map.on('mouseenter', layer, () => {
       map.getCanvas().style.cursor = 'pointer'
     })
     map.on('mouseleave', layer, () => {
-      map.getCanvas().style.cursor = ''
+      map.getCanvas().style.cursor = pinDropModeRef.current ? 'crosshair' : ''
     })
   }
 
@@ -175,6 +242,10 @@ export default function MapView({
   flyTarget,
   center,
   zoom,
+  pinDropMode,
+  pinLocation,
+  radiusKm,
+  onMapClick,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -183,14 +254,34 @@ export default function MapView({
   const routeOrderRef = useRef(routeOrder)
   const routeGeoJSONRef = useRef(routeGeoJSON)
   const mapThemeRef = useRef(mapTheme)
+  const pinDropModeRef = useRef(pinDropMode)
+  const pinLocationRef = useRef(pinLocation)
+  const radiusKmRef = useRef(radiusKm)
+  const onMapClickRef = useRef(onMapClick)
   const [mapLoaded, setMapLoaded] = useState(false)
+  const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null)
   const mapReadyRef = useRef(false)
+
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    setCursorPos({ x: e.clientX - rect.left, y: e.clientY - rect.top })
+  }, [])
+
+  const handleMouseLeave = useCallback(() => setCursorPos(null), [])
+
+  useEffect(() => {
+    if (!pinDropMode) setCursorPos(null)
+  }, [pinDropMode])
 
   useEffect(() => { onClickRef.current = onMarkerClick }, [onMarkerClick])
   useEffect(() => { playgroundsRef.current = playgrounds }, [playgrounds])
   useEffect(() => { routeOrderRef.current = routeOrder }, [routeOrder])
   useEffect(() => { routeGeoJSONRef.current = routeGeoJSON }, [routeGeoJSON])
   useEffect(() => { mapThemeRef.current = mapTheme }, [mapTheme])
+  useEffect(() => { pinDropModeRef.current = pinDropMode }, [pinDropMode])
+  useEffect(() => { pinLocationRef.current = pinLocation }, [pinLocation])
+  useEffect(() => { radiusKmRef.current = radiusKm }, [radiusKm])
+  useEffect(() => { onMapClickRef.current = onMapClick }, [onMapClick])
 
   useEffect(() => {
     if (!containerRef.current) return
@@ -210,16 +301,27 @@ export default function MapView({
 
     map.addControl(new maplibregl.NavigationControl(), 'bottom-left')
 
+    map.on('click', (e) => {
+      if (!pinDropModeRef.current) return
+      const hit = map.queryRenderedFeatures(e.point, { layers: ['markers', 'clusters', 'route-number'] })
+      if (hit.length) return
+      onMapClickRef.current(e.lngLat.lat, e.lngLat.lng)
+    })
+
     // Persistent listener — fires on initial load and after every setStyle() call.
     // Guard on layers (not sources) because setStyle diff-mode keeps user sources but removes all layers.
     map.on('style.load', () => {
       if (!map.getLayer('route-line')) {
-        addSourcesAndLayers(map, onClickRef, playgroundsRef, mapThemeRef.current)
+        addSourcesAndLayers(map, onClickRef, playgroundsRef, mapThemeRef.current, pinDropModeRef)
       }
       ;(map.getSource('playgrounds') as maplibregl.GeoJSONSource)
         ?.setData(toGeoJSON(playgroundsRef.current, routeOrderRef.current))
       ;(map.getSource('route') as maplibregl.GeoJSONSource)
         ?.setData(routeGeoJSONRef.current ?? { type: 'FeatureCollection', features: [] })
+      ;(map.getSource('pin') as maplibregl.GeoJSONSource)
+        ?.setData(toPinGeoJSON(pinLocationRef.current))
+      ;(map.getSource('radius-circle') as maplibregl.GeoJSONSource)
+        ?.setData(toRadiusGeoJSON(pinLocationRef.current, radiusKmRef.current))
       mapReadyRef.current = true
       setMapLoaded(true)
     })
@@ -245,21 +347,47 @@ export default function MapView({
 
   useEffect(() => {
     if (!mapLoaded || !mapRef.current) return
-    const source = mapRef.current.getSource('playgrounds') as
-      | maplibregl.GeoJSONSource
-      | undefined
+    const source = mapRef.current.getSource('playgrounds') as maplibregl.GeoJSONSource | undefined
     source?.setData(toGeoJSON(playgrounds, routeOrder))
   }, [playgrounds, routeOrder, mapLoaded])
 
   useEffect(() => {
     if (!mapLoaded || !mapRef.current) return
-    const source = mapRef.current.getSource('route') as
-      | maplibregl.GeoJSONSource
-      | undefined
-    source?.setData(
-      routeGeoJSON ?? { type: 'FeatureCollection', features: [] },
-    )
+    const source = mapRef.current.getSource('route') as maplibregl.GeoJSONSource | undefined
+    source?.setData(routeGeoJSON ?? { type: 'FeatureCollection', features: [] })
   }, [routeGeoJSON, mapLoaded])
+
+  useEffect(() => {
+    if (!mapLoaded || !mapRef.current) return
+    ;(mapRef.current.getSource('pin') as maplibregl.GeoJSONSource | undefined)
+      ?.setData(toPinGeoJSON(pinLocation))
+    ;(mapRef.current.getSource('radius-circle') as maplibregl.GeoJSONSource | undefined)
+      ?.setData(toRadiusGeoJSON(pinLocation, radiusKm))
+  }, [pinLocation, radiusKm, mapLoaded])
+
+  useEffect(() => {
+    if (!mapLoaded || !mapRef.current) return
+    mapRef.current.getCanvas().style.cursor = pinDropMode ? 'crosshair' : ''
+  }, [pinDropMode, mapLoaded])
+
+  useEffect(() => {
+    if (!mapLoaded || !mapRef.current) return
+    const map = mapRef.current
+    if (!map.getLayer('route-line')) return
+    const nextLegIndex =
+      selectedId && routeOrder.length > 0 ? routeOrder.indexOf(selectedId) : -1
+
+    if (nextLegIndex === -1) {
+      map.setPaintProperty('route-line', 'line-opacity', 0.5)
+    } else {
+      map.setPaintProperty('route-line', 'line-opacity', [
+        'case',
+        ['==', ['get', 'legIndex'], nextLegIndex],
+        0.85,
+        0.35,
+      ])
+    }
+  }, [selectedId, routeOrder, mapLoaded])
 
   useEffect(() => {
     if (!mapLoaded || !mapRef.current || !flyTarget) return
@@ -303,25 +431,24 @@ export default function MapView({
     }
   }, [flyTarget?.seq, mapLoaded]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Highlight the leg starting at the selected playground.
-  useEffect(() => {
-    if (!mapLoaded || !mapRef.current) return
-    const map = mapRef.current
-    if (!map.getLayer('route-line')) return
-    const nextLegIndex =
-      selectedId && routeOrder.length > 0 ? routeOrder.indexOf(selectedId) : -1
-
-    if (nextLegIndex === -1) {
-      map.setPaintProperty('route-line', 'line-opacity', 0.5)
-    } else {
-      map.setPaintProperty('route-line', 'line-opacity', [
-        'case',
-        ['==', ['get', 'legIndex'], nextLegIndex],
-        0.85,
-        0.35,
-      ])
-    }
-  }, [selectedId, routeOrder, mapLoaded])
-
-  return <div ref={containerRef} className={styles.map} />
+  return (
+    <div
+      className={styles.mapWrapper}
+      onMouseMove={pinDropMode ? handleMouseMove : undefined}
+      onMouseLeave={pinDropMode ? handleMouseLeave : undefined}
+    >
+      <div ref={containerRef} className={styles.map} />
+      {pinDropMode && cursorPos && (
+        <div
+          className={styles.cursorHint}
+          style={{ left: cursorPos.x + 18, top: cursorPos.y - 14 }}
+        >
+          📍 Drop here
+        </div>
+      )}
+      {pinDropMode && !cursorPos && (
+        <div className={styles.dropBanner}>📍 Tap anywhere to drop a pin</div>
+      )}
+    </div>
+  )
 }

@@ -82,11 +82,69 @@
   margin-bottom: 1.25rem;
 }
 
-/* City cards */
-.cities {
+/* Mobile: select + go button (hidden on desktop) */
+.mobileSelect {
   display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.citySelect {
+  flex: 1;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 25px;
+  padding: 0.55rem 1rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 256 256'%3E%3Cpath fill='%23888' d='m213.66 101.66-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  padding-right: 2.25rem;
+}
+
+.citySelect:focus {
+  outline: none;
+  border-color: var(--color-teal-border);
+}
+
+.goBtn {
+  background: var(--color-teal);
+  color: var(--color-bg);
+  border: none;
+  border-radius: 25px;
+  padding: 0.55rem 1.25rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+
+.goBtn:hover {
+  opacity: 0.85;
+}
+
+/* City cards (hidden on mobile) */
+.cities {
+  display: none;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .mobileSelect {
+    display: none;
+  }
+
+  .cities {
+    display: flex;
+  }
 }
 
 .cityCard {

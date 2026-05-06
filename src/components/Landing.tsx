@@ -5,6 +5,7 @@ import styles from './Landing.module.css'
 
 export default function Landing() {
   const [counts, setCounts] = useState<Record<string, number>>({})
+  const [selectedSlug, setSelectedSlug] = useState(CITIES[0].slug)
 
   useEffect(() => {
     for (const city of CITIES) {
@@ -43,6 +44,28 @@ export default function Landing() {
 
         <div className={styles.divider} />
 
+        {/* Mobile: select + button */}
+        <div className={styles.mobileSelect}>
+          <select
+            className={styles.citySelect}
+            value={selectedSlug}
+            onChange={(e) => setSelectedSlug(e.target.value)}
+          >
+            {CITIES.map((city) => (
+              <option key={city.slug} value={city.slug}>
+                {city.label}{counts[city.slug] !== undefined ? ` · ${counts[city.slug]}` : ''}
+              </option>
+            ))}
+          </select>
+          <button
+            className={styles.goBtn}
+            onClick={() => navigateToCity(selectedSlug)}
+          >
+            Explore
+          </button>
+        </div>
+
+        {/* Desktop: pill card grid */}
         <div className={styles.cities}>
           {CITIES.map((city) => (
             <button
