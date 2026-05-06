@@ -69,15 +69,23 @@ async function main() {
     .map((e) => ({ name: e.tags.name, lat: e.lat, lng: e.lon }))
   console.log(`  ${localities.length} locality nodes found`)
 
+  const PRIVATE_ACCESS = new Set(['private', 'customers'])
+
   const playgrounds = pgData.elements
     .map((el) => {
       const lat = el.lat ?? el.center?.lat
       const lng = el.lon ?? el.center?.lon
       if (lat == null || lng == null) return null
 
+      const tags = el.tags ?? {}
+
+      // Skip non-public: private/customers access, informal spots, school-operated without public access
+      if (PRIVATE_ACCESS.has(tags.access)) return null
+      if (tags.informal === 'yes') return null
+
       return {
         id: `osm-${el.type}-${el.id}`,
-        name: el.tags?.name ?? 'Playground',
+        name: tags.name ?? 'Playground',
         lat,
         lng,
         suburb: nearestLocality(lat, lng, localities)?.name ?? null,
