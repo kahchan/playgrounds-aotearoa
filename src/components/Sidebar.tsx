@@ -92,6 +92,11 @@ export default function Sidebar({
       }))
   }, [playgrounds])
 
+  const displayCount = suburbFilter
+    ? (suburbGroups.find((g) => g.suburb === suburbFilter)?.playgrounds.length ?? 0)
+    : playgrounds.length
+  const displayLabel = pinLocation ? 'nearby' : suburbFilter ? 'in suburb' : 'total'
+
   useEffect(() => {
     if (suburbFilter) {
       setExpandedSuburbs((prev) => new Set([...prev, suburbFilter]))
@@ -224,7 +229,7 @@ export default function Sidebar({
             <div className={styles.headerText}>
               <span className={styles.title}>Playgrounds</span>
               <span className={styles.progress}>
-                {playgrounds.length} {pinLocation ? 'nearby' : 'total'}
+                {displayCount} {displayLabel}
               </span>
             </div>
             <div className={styles.headerIcons}>
