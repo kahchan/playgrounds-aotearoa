@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { MapPin, Crosshair, List, Check, PencilSimple } from '@phosphor-icons/react'
+import { MapPin, Crosshair, List, Check, PencilSimple, X } from '@phosphor-icons/react'
 import styles from './PinControl.module.css'
 
 interface Props {
@@ -10,6 +10,7 @@ interface Props {
   onSetRadius: (km: number) => void
   onLocateMe: () => void
   onToggleSidebar: () => void
+  onClearPin: () => void
   total: number
 }
 
@@ -21,6 +22,7 @@ export default function PinControl({
   onSetRadius,
   onLocateMe,
   onToggleSidebar,
+  onClearPin,
   total,
 }: Props) {
   const [confirmed, setConfirmed] = useState(false)
@@ -56,6 +58,13 @@ export default function PinControl({
               title="Edit radius"
             >
               <PencilSimple size={12} />
+            </button>
+            <button
+              className={styles.clearBtn}
+              onClick={onClearPin}
+              title="Clear pin"
+            >
+              <X size={12} weight="bold" />
             </button>
           </div>
         ) : (

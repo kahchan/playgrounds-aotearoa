@@ -143,6 +143,7 @@ function CityMap({ city }: { city: City }) {
         onSetRadius={setRadiusKm}
         onLocateMe={handleLocateMe}
         onToggleSidebar={() => setSidebarOpen((o) => !o)}
+        onClearPin={handleClearPin}
         total={filteredPlaygrounds.length}
       />
       <Sidebar

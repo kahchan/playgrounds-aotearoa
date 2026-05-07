@@ -68,6 +68,7 @@ export default function Sidebar({
   const [flashId, setFlashId] = useState<string | null>(null)
   const [suburbFilter, setSuburbFilter] = useState<string>('')
   const itemRefs = useRef<Map<string, HTMLElement>>(new Map())
+  const bodyRef = useRef<HTMLDivElement>(null)
 
   const totalDistKm = routeLegs && routeLegs.length > 1
     ? routeLegs.slice(1).reduce((sum, l) => sum + l.distance, 0) / 1000
@@ -92,12 +93,25 @@ export default function Sidebar({
     if (pinLocation) setSuburbFilter('')
   }, [pinLocation])
 
+  useEffect(() => {
+    if (suburbFilter) {
+      setExpandedSuburbs((prev) => new Set([...prev, suburbFilter]))
+    }
+  }, [suburbFilter])
+
   const sortedByDistance = useMemo(() => {
     if (!pinLocation) return null
     return [...playgrounds]
       .map((p) => ({ ...p, distKm: haversineKm(p.lat, p.lng, pinLocation.lat, pinLocation.lng) }))
       .sort((a, b) => a.distKm - b.distKm)
   }, [playgrounds, pinLocation])
+
+  const sortedByRoute = useMemo(() => {
+    if (!routeOrder) return null
+    return routeOrder
+      .map((id) => playgrounds.find((p) => p.id === id))
+      .filter((p): p is Playground => p !== undefined)
+  }, [routeOrder, playgrounds])
 
   useEffect(() => {
     if (suburbGroups.length > 0 && expandedSuburbs.size === 0) {
@@ -114,8 +128,15 @@ export default function Sidebar({
 
     setFlashId(id)
     const scrollTimer = setTimeout(() => {
-      itemRefs.current.get(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }, 80)
+      const bodyEl = bodyRef.current
+      const itemEl = itemRefs.current.get(id)
+      if (bodyEl && itemEl) {
+        const bodyRect = bodyEl.getBoundingClientRect()
+        const itemRect = itemEl.getBoundingClientRect()
+        const offset = itemRect.top - bodyRect.top - bodyEl.clientHeight / 2 + itemEl.clientHeight / 2
+        bodyEl.scrollBy({ top: offset, behavior: 'smooth' })
+      }
+    }, 320)
     const flashTimer = setTimeout(() => setFlashId(null), 1400)
     return () => {
       clearTimeout(scrollTimer)
@@ -302,8 +323,12 @@ export default function Sidebar({
           </div>
         )}
 
-        <div className={styles.body}>
-          {pinLocation && sortedByDistance ? (
+        <div className={styles.body} ref={bodyRef}>
+          {sortedByRoute ? (
+            <ul className={styles.flatList}>
+              {sortedByRoute.map((p) => renderItem(p))}
+            </ul>
+          ) : pinLocation && sortedByDistance ? (
             <ul className={styles.flatList}>
               {sortedByDistance.map((p) => renderItem(p))}
             </ul>
