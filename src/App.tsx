@@ -113,6 +113,7 @@ function CityMap({ city }: { city: City }) {
       (pos) => {
         setPinLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude })
         setPinDropMode(false)
+        setSuburbFilter('')
       },
       () => {},
     )
@@ -155,7 +156,7 @@ function CityMap({ city }: { city: City }) {
   return (
     <div className={styles.app}>
       <MapView
-        playgrounds={filteredPlaygrounds}
+        playgrounds={suburbFilteredPlaygrounds}
         allPlaygrounds={playgrounds}
         onMarkerClick={handleMarkerClick}
         mapTheme={mapTheme}

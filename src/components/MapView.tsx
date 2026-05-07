@@ -144,15 +144,27 @@ function addSourcesAndLayers(
   })
 
   map.addLayer({
+    id: 'ghost-glow',
+    type: 'circle',
+    source: 'playgrounds-ghost',
+    paint: {
+      'circle-radius': 11,
+      'circle-color': markerColor,
+      'circle-opacity': 0.18,
+      'circle-blur': 1,
+    },
+  })
+
+  map.addLayer({
     id: 'ghost-markers',
     type: 'circle',
     source: 'playgrounds-ghost',
     paint: {
-      'circle-radius': 8,
+      'circle-radius': 7,
       'circle-color': 'rgba(0,0,0,0)',
-      'circle-stroke-width': 2,
-      'circle-stroke-color': routeColor,
-      'circle-stroke-opacity': 0.6,
+      'circle-stroke-width': 1.5,
+      'circle-stroke-color': markerColor,
+      'circle-stroke-opacity': 0.5,
     },
   })
 
