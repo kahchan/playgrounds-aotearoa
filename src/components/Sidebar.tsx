@@ -297,7 +297,7 @@ export default function Sidebar({
             </div>
           )}
 
-          {!pinLocation && suburbGroups.length > 1 && (
+          {!pinLocation && !routeOn && suburbGroups.length > 1 && (
             <div className={styles.headerRow3}>
               <select
                 className={styles.suburbSelect}

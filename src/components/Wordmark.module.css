@@ -37,7 +37,6 @@
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.01em;
-  transform: rotate(-2deg);
   position: relative;
   z-index: 1;
   white-space: nowrap;
@@ -51,7 +50,6 @@
   font-size: 0.875rem;
   font-weight: 900;
   letter-spacing: -0.02em;
-  transform: rotate(1.5deg);
   margin-top: -5px;
   position: relative;
   z-index: 2;

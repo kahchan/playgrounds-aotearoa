@@ -26,6 +26,50 @@
   font-family: inherit;
 }
 
+/* Pin drop animation overlay */
+.dropAnim {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+}
+
+@keyframes dropBounce {
+  0%   { transform: translateY(-14px); opacity: 0; }
+  35%  { transform: translateY(0);     opacity: 1; }
+  55%  { transform: translateY(-5px); }
+  72%  { transform: translateY(0); }
+  100% { transform: translateY(0);     opacity: 0; }
+}
+
+.dropDot {
+  position: relative;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-teal);
+  border: 2px solid var(--color-bg);
+  animation: dropBounce 0.85s ease-out forwards;
+}
+
+@keyframes dropRing {
+  0%   { transform: translate(-50%, -50%) scale(0.6); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+}
+
+.dropRing {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--color-teal);
+  animation: dropRing 0.7s ease-out 0.15s forwards;
+  opacity: 0;
+}
+
 /* Centered banner (mobile / before cursor moves) */
 .dropBanner {
   position: absolute;

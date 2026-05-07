@@ -26,12 +26,17 @@
   cursor: pointer;
   font-family: inherit;
   text-align: left;
-  transition: background 0.12s, color 0.12s;
+  transition: background 0.12s, color 0.12s, transform 0.12s;
 }
 
 .backBtn:hover {
   background: var(--color-surface-2);
   color: var(--color-text);
+}
+
+.backBtn:active {
+  transform: perspective(400px) rotateX(4deg) scale(0.97);
+  transition: transform 0.08s;
 }
 
 .divider {
@@ -58,11 +63,17 @@
   cursor: pointer;
   font-family: inherit;
   text-align: left;
-  transition: background 0.12s;
+  transition: background 0.12s, transform 0.12s;
 }
 
 .cityBtn:hover {
   background: var(--color-surface-2);
+  transform: translateX(3px);
+}
+
+.cityBtn:active {
+  transform: perspective(400px) rotateX(4deg) scale(0.97) translateX(2px);
+  transition: transform 0.08s;
 }
 
 .cityBtnActive {

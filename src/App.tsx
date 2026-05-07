@@ -35,6 +35,9 @@ function CityMap({ city }: { city: City }) {
     seq: number
   } | null>(null)
 
+  const [panDelta, setPanDelta] = useState({ x: 0, y: 0 })
+  const [mapMoving, setMapMoving] = useState(false)
+
   const [pinLocation, setPinLocation] = useState<{ lat: number; lng: number } | null>(() => {
     try {
       const raw = localStorage.getItem(`pg-pin-${city.slug}`)
@@ -150,6 +153,7 @@ function CityMap({ city }: { city: City }) {
         mapTheme={mapTheme}
         routeGeoJSON={routeGeoJSON}
         routeOrder={routeOrderedIds}
+        routeActive={routeMode !== 'off'}
         selectedId={selected?.id ?? null}
         flyTarget={mapFlyTarget}
         center={city.center}
@@ -158,8 +162,13 @@ function CityMap({ city }: { city: City }) {
         pinLocation={pinLocation}
         radiusKm={radiusKm}
         onMapClick={handleMapClick}
+        onPanDelta={(dx, dy) => {
+          const moving = dx !== 0 || dy !== 0
+          setMapMoving(moving)
+          setPanDelta(moving ? { x: dx, y: dy } : { x: 0, y: 0 })
+        }}
       />
-      <Wordmark city={city} />
+      <Wordmark city={city} panDelta={panDelta} mapMoving={mapMoving} />
       <PinControl
         pinDropMode={pinDropMode}
         onTogglePinDrop={handleTogglePinDrop}

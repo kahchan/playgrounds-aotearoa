@@ -19,14 +19,15 @@
   z-index: 27;
   display: flex;
   flex-direction: column;
-  transform: translateY(calc(100% + 1.5rem));
-  transition: transform 0.28s ease;
+  transform-origin: center bottom;
+  transform: perspective(800px) translateY(calc(100% + 1.5rem)) rotateX(6deg);
+  transition: transform 0.3s ease;
   font-size: 1.25rem;
   font-family: inherit;
 }
 
 .sidebar.open {
-  transform: translateY(0);
+  transform: perspective(800px) translateY(0) rotateX(0deg);
 }
 
 /* Desktop: floating right card */
@@ -43,12 +44,13 @@
     width: 360px;
     height: auto;
     border-radius: 20px;
-    transform: translateX(calc(360px + 32px));
+    transform-origin: right center;
+    transform: perspective(800px) translateX(calc(360px + 32px)) rotateY(-4deg);
     font-size: 1rem;
   }
 
   .sidebar.open {
-    transform: translateX(0);
+    transform: perspective(800px) translateX(0) rotateY(0deg);
   }
 }
 

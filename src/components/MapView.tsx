@@ -15,6 +15,7 @@ interface Props {
   mapTheme: MapTheme
   routeGeoJSON: FeatureCollection<LineString> | null
   routeOrder: string[]
+  routeActive: boolean
   selectedId: string | null
   flyTarget: { lat: number; lng: number; nextLat?: number; nextLng?: number; legIndex?: number; seq: number } | null
   center: [number, number]
@@ -23,6 +24,7 @@ interface Props {
   pinLocation: { lat: number; lng: number } | null
   radiusKm: number
   onMapClick: (lat: number, lng: number) => void
+  onPanDelta: (dx: number, dy: number) => void
 }
 
 function getStyleUrl(mapTheme: MapTheme, key: string): string {
@@ -272,6 +274,7 @@ export default function MapView({
   mapTheme,
   routeGeoJSON,
   routeOrder,
+  routeActive,
   selectedId,
   flyTarget,
   center,
@@ -280,6 +283,7 @@ export default function MapView({
   pinLocation,
   radiusKm,
   onMapClick,
+  onPanDelta,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -293,8 +297,11 @@ export default function MapView({
   const pinLocationRef = useRef(pinLocation)
   const radiusKmRef = useRef(radiusKm)
   const onMapClickRef = useRef(onMapClick)
+  const onPanDeltaRef = useRef(onPanDelta)
   const [mapLoaded, setMapLoaded] = useState(false)
   const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null)
+  const [dropAnim, setDropAnim] = useState<{ x: number; y: number; key: number } | null>(null)
+  const dropTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const mapReadyRef = useRef(false)
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
@@ -318,6 +325,7 @@ export default function MapView({
   useEffect(() => { pinLocationRef.current = pinLocation }, [pinLocation])
   useEffect(() => { radiusKmRef.current = radiusKm }, [radiusKm])
   useEffect(() => { onMapClickRef.current = onMapClick }, [onMapClick])
+  useEffect(() => { onPanDeltaRef.current = onPanDelta }, [onPanDelta])
 
   useEffect(() => {
     if (!containerRef.current) return
@@ -342,6 +350,19 @@ export default function MapView({
       const hit = map.queryRenderedFeatures(e.point, { layers: ['markers', 'clusters', 'route-number'] })
       if (hit.length) return
       onMapClickRef.current(e.lngLat.lat, e.lngLat.lng)
+    })
+
+    let panAnchor: maplibregl.LngLat | null = null
+    map.on('movestart', () => { panAnchor = map.getCenter() })
+    map.on('move', () => {
+      if (!panAnchor) return
+      const container = map.getContainer()
+      const nowAt = map.project(panAnchor)
+      onPanDeltaRef.current(nowAt.x - container.clientWidth / 2, nowAt.y - container.clientHeight / 2)
+    })
+    map.on('moveend', () => {
+      panAnchor = null
+      onPanDeltaRef.current(0, 0)
     })
 
     // Persistent listener — fires on initial load and after every setStyle() call.
@@ -473,6 +494,23 @@ export default function MapView({
     }
   }, [flyTarget?.seq, mapLoaded]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (!mapLoaded || !mapRef.current) return
+    mapRef.current.easeTo({ pitch: routeActive ? 25 : 0, duration: 600 })
+  }, [routeActive, mapLoaded])
+
+  useEffect(() => {
+    if (!mapLoaded || !mapRef.current || !pinLocation) return
+    const { x, y } = mapRef.current.project([pinLocation.lng, pinLocation.lat])
+    const container = mapRef.current.getContainer()
+    if (x >= 0 && x <= container.clientWidth && y >= 0 && y <= container.clientHeight) {
+      if (dropTimerRef.current) clearTimeout(dropTimerRef.current)
+      setDropAnim({ x, y, key: Date.now() })
+      dropTimerRef.current = setTimeout(() => setDropAnim(null), 900)
+    }
+    return () => { if (dropTimerRef.current) clearTimeout(dropTimerRef.current) }
+  }, [pinLocation, mapLoaded])
+
   return (
     <div
       className={styles.mapWrapper}
@@ -490,6 +528,12 @@ export default function MapView({
       )}
       {pinDropMode && !cursorPos && (
         <div className={styles.dropBanner}>📍 Tap anywhere to drop a pin</div>
+      )}
+      {dropAnim && (
+        <div key={dropAnim.key} className={styles.dropAnim} style={{ left: dropAnim.x, top: dropAnim.y }}>
+          <div className={styles.dropDot} />
+          <div className={styles.dropRing} />
+        </div>
       )}
     </div>
   )
