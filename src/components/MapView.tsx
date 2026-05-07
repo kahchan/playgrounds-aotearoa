@@ -147,9 +147,9 @@ function addSourcesAndLayers(
     paint: {
       'circle-radius': 8,
       'circle-color': 'rgba(0,0,0,0)',
-      'circle-stroke-width': 1.5,
-      'circle-stroke-color': markerColor,
-      'circle-stroke-opacity': 0.3,
+      'circle-stroke-width': 2,
+      'circle-stroke-color': routeColor,
+      'circle-stroke-opacity': 0.6,
     },
   })
 
