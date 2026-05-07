@@ -48,7 +48,7 @@
 /* GPS locate button */
 .locateBtn {
   background: var(--color-surface);
-  border: 1px solid var(--color-teal-border);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
   width: 44px;
   height: 44px;
@@ -75,7 +75,7 @@
   align-items: center;
   gap: 0.5em;
   background: var(--color-surface);
-  border: 1px solid var(--color-teal-border);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
   height: 44px;
   padding: 0 0.6em 0 0.85em;
@@ -100,7 +100,7 @@
   width: 3ch;
   background: none;
   border: none;
-  border-bottom: 1px solid var(--color-teal-border);
+  border-bottom: 1px solid var(--color-border);
   color: var(--color-teal);
   font-size: 0.72rem;
   font-weight: 700;
@@ -155,7 +155,7 @@
   align-items: center;
   gap: 0.45em;
   background: var(--color-surface);
-  border: 1px solid var(--color-teal-border);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
   height: 44px;
   padding: 0 0.6em 0 0.85em;
@@ -195,7 +195,7 @@
 .clearBtn {
   flex-shrink: 0;
   background: none;
-  border: 1px solid var(--color-teal-border);
+  border: 1px solid var(--color-border);
   border-radius: 50%;
   width: 22px;
   height: 22px;
