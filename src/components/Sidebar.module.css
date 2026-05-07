@@ -466,6 +466,41 @@
   border-radius: 25px;
 }
 
+.routeDist {
+  margin-left: auto;
+  font-size: 0.7em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-teal);
+}
+
+/* Suburb filter row */
+.headerRow3 {
+  display: flex;
+}
+
+.suburbSelect {
+  flex: 1;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: 25px;
+  padding: 0.28em 1.75em 0.28em 0.75em;
+  font-family: inherit;
+  font-size: 0.7em;
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 256 256'%3E%3Cpath fill='%23888' d='m213.66 101.66-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6em center;
+}
+
+.suburbSelect:focus {
+  outline: none;
+  border-color: var(--color-teal-border);
+}
+
 
 @keyframes spin {
   to { transform: rotate(360deg); }

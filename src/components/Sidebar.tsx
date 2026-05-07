@@ -6,7 +6,7 @@ import {
 } from '@phosphor-icons/react'
 
 import type { Playground } from '../types'
-import type { RouteMode } from '../hooks/useRoute'
+import type { RouteMode, LegStat } from '../hooks/useRoute'
 import { haversineKm } from '../lib/geo'
 import styles from './Sidebar.module.css'
 
@@ -29,6 +29,7 @@ interface Props {
   routeMode?: RouteMode
   routeFetchState?: 'idle' | 'loading' | 'ready' | 'error'
   onSetRouteMode?: (mode: RouteMode) => void
+  routeLegs?: LegStat[]
   pinLocation: { lat: number; lng: number } | null
   radiusKm: number
   onClearPin: () => void
@@ -58,13 +59,19 @@ export default function Sidebar({
   routeMode = 'off',
   routeFetchState = 'idle',
   onSetRouteMode,
+  routeLegs,
   pinLocation,
   radiusKm,
   onClearPin,
 }: Props) {
   const [expandedSuburbs, setExpandedSuburbs] = useState<Set<string>>(new Set())
   const [flashId, setFlashId] = useState<string | null>(null)
+  const [suburbFilter, setSuburbFilter] = useState<string>('')
   const itemRefs = useRef<Map<string, HTMLElement>>(new Map())
+
+  const totalDistKm = routeLegs && routeLegs.length > 1
+    ? routeLegs.slice(1).reduce((sum, l) => sum + l.distance, 0) / 1000
+    : null
 
   const suburbGroups = useMemo((): SuburbGroup[] => {
     const map = new Map<string, Playground[]>()
@@ -80,6 +87,10 @@ export default function Sidebar({
         playgrounds: [...pgs].sort((a, b) => a.name.localeCompare(b.name)),
       }))
   }, [playgrounds])
+
+  useEffect(() => {
+    if (pinLocation) setSuburbFilter('')
+  }, [pinLocation])
 
   const sortedByDistance = useMemo(() => {
     if (!pinLocation) return null
@@ -259,6 +270,24 @@ export default function Sidebar({
                   </span>
                 )
               )}
+              {routeFetchState === 'ready' && totalDistKm !== null && (
+                <span className={styles.routeDist}>{totalDistKm.toFixed(1)} km</span>
+              )}
+            </div>
+          )}
+
+          {!pinLocation && suburbGroups.length > 1 && (
+            <div className={styles.headerRow3}>
+              <select
+                className={styles.suburbSelect}
+                value={suburbFilter}
+                onChange={(e) => setSuburbFilter(e.target.value)}
+              >
+                <option value=''>All suburbs</option>
+                {suburbGroups.map(({ suburb }) => (
+                  <option key={suburb} value={suburb}>{suburb}</option>
+                ))}
+              </select>
             </div>
           )}
         </div>
@@ -279,7 +308,7 @@ export default function Sidebar({
               {sortedByDistance.map((p) => renderItem(p))}
             </ul>
           ) : (
-            suburbGroups.map(({ suburb, playgrounds: pgs }) => {
+            (suburbFilter ? suburbGroups.filter((g) => g.suburb === suburbFilter) : suburbGroups).map(({ suburb, playgrounds: pgs }) => {
               const isExpanded = expandedSuburbs.has(suburb)
               return (
                 <div key={suburb} className={styles.suburbSection}>

@@ -59,6 +59,7 @@ function CityMap({ city }: { city: City }) {
     fetchState: routeFetchState,
     geoJSON: routeGeoJSON,
     orderedIds: routeOrderedIds,
+    routeLegs,
   } = useRoute(filteredPlaygrounds, pinnedEndId, pinnedStartId)
 
   function handleMapClick(lat: number, lng: number) {
@@ -162,6 +163,7 @@ function CityMap({ city }: { city: City }) {
         routeMode={routeMode}
         routeFetchState={routeFetchState}
         onSetRouteMode={import.meta.env.VITE_ORS_KEY ? setRouteMode : undefined}
+        routeLegs={routeLegs}
         pinLocation={pinLocation}
         radiusKm={radiusKm}
         onClearPin={handleClearPin}
