@@ -35,9 +35,34 @@ function CityMap({ city }: { city: City }) {
     seq: number
   } | null>(null)
 
-  const [pinLocation, setPinLocation] = useState<{ lat: number; lng: number } | null>(null)
-  const [radiusKm, setRadiusKm] = useState(2)
+  const [pinLocation, setPinLocation] = useState<{ lat: number; lng: number } | null>(() => {
+    try {
+      const raw = localStorage.getItem(`pg-pin-${city.slug}`)
+      if (!raw) return null
+      const { lat, lng } = JSON.parse(raw)
+      return typeof lat === 'number' && typeof lng === 'number' ? { lat, lng } : null
+    } catch { return null }
+  })
+  const [radiusKm, setRadiusKm] = useState(() => {
+    try {
+      const raw = localStorage.getItem(`pg-radius-${city.slug}`)
+      const v = raw ? Number(raw) : 2
+      return v >= 0.5 && v <= 10 ? v : 2
+    } catch { return 2 }
+  })
   const [pinDropMode, setPinDropMode] = useState(false)
+
+  useEffect(() => {
+    if (pinLocation) {
+      localStorage.setItem(`pg-pin-${city.slug}`, JSON.stringify(pinLocation))
+    } else {
+      localStorage.removeItem(`pg-pin-${city.slug}`)
+    }
+  }, [pinLocation, city.slug])
+
+  useEffect(() => {
+    localStorage.setItem(`pg-radius-${city.slug}`, String(radiusKm))
+  }, [radiusKm, city.slug])
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}${city.dataPath}`)

@@ -39,7 +39,7 @@ export default function PinControl({
   }, [radiusKm])
 
   function commitInput() {
-    const v = Math.min(5, Math.max(0.5, Number(inputDraft) || radiusKm))
+    const v = Math.min(10, Math.max(0.5, Number(inputDraft) || radiusKm))
     const rounded = Math.round(v * 2) / 2
     onSetRadius(rounded)
     setInputDraft(String(rounded))
@@ -74,7 +74,7 @@ export default function PinControl({
               type="range"
               className={styles.slider}
               min={0.5}
-              max={5}
+              max={10}
               step={0.5}
               value={radiusKm}
               onChange={(e) => onSetRadius(Number(e.target.value))}
@@ -83,7 +83,7 @@ export default function PinControl({
               type="number"
               className={styles.radiusInput}
               min={0.5}
-              max={5}
+              max={10}
               step={0.5}
               value={inputDraft}
               onChange={(e) => setInputDraft(e.target.value)}
