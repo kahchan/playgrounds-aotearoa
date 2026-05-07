@@ -33,6 +33,8 @@ interface Props {
   pinLocation: { lat: number; lng: number } | null
   radiusKm: number
   onClearPin: () => void
+  suburbFilter: string
+  onSuburbFilter: (s: string) => void
 }
 
 interface SuburbGroup {
@@ -63,10 +65,11 @@ export default function Sidebar({
   pinLocation,
   radiusKm,
   onClearPin,
+  suburbFilter,
+  onSuburbFilter,
 }: Props) {
   const [expandedSuburbs, setExpandedSuburbs] = useState<Set<string>>(new Set())
   const [flashId, setFlashId] = useState<string | null>(null)
-  const [suburbFilter, setSuburbFilter] = useState<string>('')
   const itemRefs = useRef<Map<string, HTMLElement>>(new Map())
   const bodyRef = useRef<HTMLDivElement>(null)
 
@@ -88,10 +91,6 @@ export default function Sidebar({
         playgrounds: [...pgs].sort((a, b) => a.name.localeCompare(b.name)),
       }))
   }, [playgrounds])
-
-  useEffect(() => {
-    if (pinLocation) setSuburbFilter('')
-  }, [pinLocation])
 
   useEffect(() => {
     if (suburbFilter) {
@@ -297,12 +296,12 @@ export default function Sidebar({
             </div>
           )}
 
-          {!pinLocation && !routeOn && suburbGroups.length > 1 && (
+          {!pinLocation && suburbGroups.length > 1 && (
             <div className={styles.headerRow3}>
               <select
                 className={styles.suburbSelect}
                 value={suburbFilter}
-                onChange={(e) => setSuburbFilter(e.target.value)}
+                onChange={(e) => onSuburbFilter(e.target.value)}
               >
                 <option value=''>All suburbs</option>
                 {suburbGroups.map(({ suburb }) => (

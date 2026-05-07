@@ -35,6 +35,8 @@ function CityMap({ city }: { city: City }) {
     seq: number
   } | null>(null)
 
+  const [suburbFilter, setSuburbFilter] = useState('')
+
   const [panDelta, setPanDelta] = useState({ x: 0, y: 0 })
   const [mapMoving, setMapMoving] = useState(false)
 
@@ -81,6 +83,11 @@ function CityMap({ city }: { city: City }) {
     )
   }, [playgrounds, pinLocation, radiusKm])
 
+  const suburbFilteredPlaygrounds = useMemo(() => {
+    if (!suburbFilter) return filteredPlaygrounds
+    return filteredPlaygrounds.filter((p) => p.suburb === suburbFilter)
+  }, [filteredPlaygrounds, suburbFilter])
+
   const {
     mode: routeMode,
     setMode: setRouteMode,
@@ -88,11 +95,12 @@ function CityMap({ city }: { city: City }) {
     geoJSON: routeGeoJSON,
     orderedIds: routeOrderedIds,
     routeLegs,
-  } = useRoute(filteredPlaygrounds, pinnedEndId, pinnedStartId)
+  } = useRoute(suburbFilteredPlaygrounds, pinnedEndId, pinnedStartId)
 
   function handleMapClick(lat: number, lng: number) {
     setPinLocation({ lat, lng })
     setPinDropMode(false)
+    setSuburbFilter('')
   }
 
   function handleClearPin() {
@@ -182,6 +190,8 @@ function CityMap({ city }: { city: City }) {
       />
       <Sidebar
         playgrounds={filteredPlaygrounds}
+        suburbFilter={suburbFilter}
+        onSuburbFilter={setSuburbFilter}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onSelectPlayground={handleSidebarSelect}

@@ -157,12 +157,18 @@
   padding: 0.45rem 0.85rem;
   cursor: pointer;
   font-family: inherit;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
 }
 
 .cityCard:hover {
   border-color: var(--color-teal-border);
   background: var(--color-teal-dim);
+  transform: translateY(-2px);
+}
+
+.cityCard:active {
+  transform: perspective(400px) rotateX(4deg) scale(0.97);
+  transition: transform 0.08s;
 }
 
 .cityName {
