@@ -3,10 +3,11 @@ import {
   Sun, Moon, GlobeHemisphereWest, X,
   CaretRight, ArrowDown, ArrowUp, Crosshair,
   ArrowsClockwise, NavigationArrow, Flag, MapPin,
+  ArrowBendDownLeft, ArrowBendDownRight, ArrowUDownLeft,
 } from '@phosphor-icons/react'
 
 import type { Playground } from '../types'
-import type { RouteMode, LegStat } from '../hooks/useRoute'
+import type { RouteMode, LegStat, RouteStep } from '../hooks/useRoute'
 import { haversineKm } from '../lib/geo'
 import styles from './Sidebar.module.css'
 
@@ -40,6 +41,25 @@ interface Props {
 interface SuburbGroup {
   suburb: string
   playgrounds: Playground[]
+}
+
+function fmtStepDist(m: number): string {
+  if (m < 950) return Math.round(m / 5) * 5 + ' m'
+  return (m / 1000).toFixed(1) + ' km'
+}
+
+function stepIcon(step: RouteStep) {
+  const p = { size: 13 } as const
+  switch (step.type) {
+    case 0: case 2: case 4: case 12: return <ArrowBendDownLeft {...p} />
+    case 1: case 3: case 5: case 13: return <ArrowBendDownRight {...p} />
+    case 6: return <ArrowUp {...p} />
+    case 7: case 8: return <ArrowsClockwise {...p} />
+    case 9: return <ArrowUDownLeft {...p} />
+    case 10: return <Flag {...p} weight="fill" />
+    case 11: return <NavigationArrow {...p} weight="fill" />
+    default: return <ArrowUp {...p} />
+  }
 }
 
 export default function Sidebar({
@@ -80,7 +100,8 @@ export default function Sidebar({
   const suburbGroups = useMemo((): SuburbGroup[] => {
     const map = new Map<string, Playground[]>()
     for (const p of playgrounds) {
-      const suburb = p.suburb ?? 'Unknown'
+      const suburb = p.suburb && p.suburb !== 'Unknown' ? p.suburb : null
+      if (!suburb) continue
       if (!map.has(suburb)) map.set(suburb, [])
       map.get(suburb)!.push(p)
     }
@@ -92,10 +113,22 @@ export default function Sidebar({
       }))
   }, [playgrounds])
 
+  const hasNamedSuburbs = suburbGroups.length >= 2
+
+  const routeLegMap = useMemo(
+    () => new Map((routeLegs ?? []).map((l) => [l.id, l])),
+    [routeLegs],
+  )
+
+  const sortedAlpha = useMemo(
+    () => [...playgrounds].sort((a, b) => a.name.localeCompare(b.name)),
+    [playgrounds],
+  )
+
   const displayCount = suburbFilter
     ? (suburbGroups.find((g) => g.suburb === suburbFilter)?.playgrounds.length ?? 0)
     : playgrounds.length
-  const displayLabel = pinLocation ? 'nearby' : suburbFilter ? 'in suburb' : 'total'
+  const displayLabel = pinLocation ? 'nearby' : (suburbFilter && hasNamedSuburbs) ? 'in suburb' : 'total'
 
   useEffect(() => {
     if (suburbFilter) {
@@ -301,7 +334,7 @@ export default function Sidebar({
             </div>
           )}
 
-          {!pinLocation && suburbGroups.length > 1 && (
+          {!pinLocation && hasNamedSuburbs && (
             <div className={styles.headerRow3}>
               <select
                 className={styles.suburbSelect}
@@ -330,13 +363,70 @@ export default function Sidebar({
         <div className={styles.body} ref={bodyRef}>
           {sortedByRoute ? (
             <ul className={styles.flatList}>
-              {sortedByRoute.map((p) => renderItem(p))}
+              {sortedByRoute.map((p) => {
+                const legStat = routeLegMap.get(p.id)
+                const steps = legStat?.steps ?? []
+                const isSelected = selectedId === p.id
+                return (
+                  <li
+                    key={p.id}
+                    ref={(el) => {
+                      if (el) itemRefs.current.set(p.id, el)
+                      else itemRefs.current.delete(p.id)
+                    }}
+                  >
+                    <div
+                      className={[
+                        styles.item,
+                        flashId === p.id ? styles.itemFlash : '',
+                        isSelected ? styles.itemSelected : '',
+                      ].filter(Boolean).join(' ')}
+                    >
+                      <div className={styles.itemMain} onClick={() => onSelectPlayground(p)}>
+                        <span className={styles.dot} />
+                        <span className={styles.itemName}>{p.name}</span>
+                      </div>
+                      <button
+                        className={`${styles.pinStartBtn} ${pinnedStartId === p.id ? styles.pinStartBtnActive : ''}`}
+                        onClick={(e) => { e.stopPropagation(); onTogglePinStart(p.id) }}
+                        title={pinnedStartId === p.id ? 'Clear start point' : 'Set as route start'}
+                      >
+                        <NavigationArrow size={14} weight={pinnedStartId === p.id ? 'fill' : 'regular'} />
+                      </button>
+                      <button
+                        className={`${styles.pinEndBtn} ${pinnedEndId === p.id ? styles.pinEndBtnActive : ''}`}
+                        onClick={(e) => { e.stopPropagation(); onTogglePinEnd(p.id) }}
+                        title={pinnedEndId === p.id ? 'Clear end point' : 'Set as route end'}
+                      >
+                        <Flag size={14} weight={pinnedEndId === p.id ? 'fill' : 'regular'} />
+                      </button>
+                      {isSelected && steps.length > 0 && (
+                        <ul className={styles.stepList}>
+                          {steps.map((step, i) => (
+                            <li key={i} className={styles.stepItem}>
+                              <span className={`${styles.stepIcon} ${step.type === 10 ? styles.stepIconArrive : ''}`}>
+                                {stepIcon(step)}
+                              </span>
+                              {step.type !== 10 && (
+                                <span className={styles.stepDist}>{fmtStepDist(step.distance)}</span>
+                              )}
+                              <span className={`${styles.stepText} ${step.type === 10 ? styles.stepTextArrive : ''}`}>
+                                {step.instruction}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </li>
+                )
+              })}
             </ul>
           ) : pinLocation && sortedByDistance ? (
             <ul className={styles.flatList}>
               {sortedByDistance.map((p) => renderItem(p))}
             </ul>
-          ) : (
+          ) : hasNamedSuburbs ? (
             (suburbFilter ? suburbGroups.filter((g) => g.suburb === suburbFilter) : suburbGroups).map(({ suburb, playgrounds: pgs }) => {
               const isExpanded = expandedSuburbs.has(suburb)
               return (
@@ -361,6 +451,10 @@ export default function Sidebar({
                 </div>
               )
             })
+          ) : (
+            <ul className={styles.flatList}>
+              {sortedAlpha.map((p) => renderItem(p))}
+            </ul>
           )}
         </div>
       </aside>
