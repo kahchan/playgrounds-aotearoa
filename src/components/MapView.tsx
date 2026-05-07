@@ -95,8 +95,9 @@ function addSourcesAndLayers(
   pinDropModeRef: React.RefObject<boolean>,
 ) {
   const darkColors = mapTheme !== 'light'
-  const markerColor = darkColors ? '#9b20d0' : '#6510a0'
-  const routeColor = darkColors ? '#00c8d7' : '#00818c'
+  const markerColor = darkColors ? '#e85c2a' : '#c23d14'
+  const markerInner = '#ffc4a0'
+  const routeColor = darkColors ? '#c84020' : '#9e3010'
 
   map.addSource('radius-circle', {
     type: 'geojson',
@@ -195,7 +196,7 @@ function addSourcesAndLayers(
       'circle-radius': 9,
       'circle-color': markerColor,
       'circle-stroke-width': 2,
-      'circle-stroke-color': '#fff',
+      'circle-stroke-color': markerInner,
     },
   })
 
@@ -229,7 +230,7 @@ function addSourcesAndLayers(
       'circle-radius': 10,
       'circle-color': routeColor,
       'circle-stroke-width': 3,
-      'circle-stroke-color': '#fff',
+      'circle-stroke-color': markerInner,
     },
   })
 

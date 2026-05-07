@@ -9,36 +9,36 @@
 :root {
   font-family: 'Red Hat Display', system-ui, -apple-system, sans-serif;
 
-  /* 80s dark palette (default) */
-  --color-bg: #0a0a0a;
-  --color-surface: #111111;
-  --color-surface-2: #1a1a1a;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-text: #ffffff;
-  --color-muted: rgba(255, 255, 255, 0.45);
-  --color-teal: #00c8d7;
-  --color-teal-dim: rgba(0, 200, 215, 0.15);
-  --color-teal-border: rgba(0, 200, 215, 0.4);
-  --color-pink: #9b20d0;
-  --color-pink-dim: rgba(155, 32, 208, 0.15);
-  --color-pink-border: rgba(155, 32, 208, 0.4);
-  --color-error: #9b20d0;
+  /* grey-olive + highlighter palette (default dark) */
+  --color-bg: #1a1c16;
+  --color-surface: #252720;
+  --color-surface-2: #2e3028;
+  --color-border: rgba(240, 236, 224, 0.08);
+  --color-text: #f0ece0;
+  --color-muted: rgba(240, 236, 224, 0.5);
+  --color-teal: #e85c2a;
+  --color-teal-dim: rgba(232, 92, 42, 0.12);
+  --color-teal-border: rgba(232, 92, 42, 0.4);
+  --color-pink: #c84020;
+  --color-pink-dim: rgba(200, 64, 32, 0.12);
+  --color-pink-border: rgba(200, 64, 32, 0.4);
+  --color-error: #e85c2a;
 }
 
 [data-theme='light'] {
-  --color-bg: #f2f2f2;
-  --color-surface: #ffffff;
-  --color-surface-2: #e8e8e8;
-  --color-border: rgba(0, 0, 0, 0.08);
-  --color-text: #0a0a0a;
-  --color-muted: rgba(0, 0, 0, 0.45);
-  --color-teal: #00818c;
-  --color-teal-dim: rgba(0, 129, 140, 0.12);
-  --color-teal-border: rgba(0, 129, 140, 0.4);
-  --color-pink: #6510a0;
-  --color-pink-dim: rgba(101, 16, 160, 0.10);
-  --color-pink-border: rgba(101, 16, 160, 0.4);
-  --color-error: #6510a0;
+  --color-bg: #eae6d4;
+  --color-surface: #f5f1e3;
+  --color-surface-2: #dedad0;
+  --color-border: rgba(30, 32, 24, 0.10);
+  --color-text: #1e2018;
+  --color-muted: rgba(30, 32, 24, 0.50);
+  --color-teal: #c23d14;
+  --color-teal-dim: rgba(194, 61, 20, 0.10);
+  --color-teal-border: rgba(194, 61, 20, 0.4);
+  --color-pink: #9e3010;
+  --color-pink-dim: rgba(158, 48, 16, 0.10);
+  --color-pink-border: rgba(158, 48, 16, 0.4);
+  --color-error: #c23d14;
 }
 
 html,
