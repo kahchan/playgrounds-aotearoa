@@ -10,6 +10,7 @@ import type { MapTheme } from '../hooks/useDarkMode'
 
 interface Props {
   playgrounds: Playground[]
+  allPlaygrounds: Playground[]
   onMarkerClick: (playground: Playground) => void
   mapTheme: MapTheme
   routeGeoJSON: FeatureCollection<LineString> | null
@@ -46,6 +47,19 @@ function toGeoJSON(
         routePos: posMap.get(p.id) ?? 0,
       },
     })),
+  }
+}
+
+function toGhostGeoJSON(allPlaygrounds: Playground[], filteredIds: Set<string>): FeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: allPlaygrounds
+      .filter((p) => !filteredIds.has(p.id))
+      .map((p) => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [p.lng, p.lat] },
+        properties: { id: p.id },
+      })),
   }
 }
 
@@ -118,6 +132,24 @@ function addSourcesAndLayers(
       'line-color': routeColor,
       'line-width': 3,
       'line-opacity': 0.5,
+    },
+  })
+
+  map.addSource('playgrounds-ghost', {
+    type: 'geojson',
+    data: { type: 'FeatureCollection', features: [] },
+  })
+
+  map.addLayer({
+    id: 'ghost-markers',
+    type: 'circle',
+    source: 'playgrounds-ghost',
+    paint: {
+      'circle-radius': 8,
+      'circle-color': 'rgba(0,0,0,0)',
+      'circle-stroke-width': 1.5,
+      'circle-stroke-color': markerColor,
+      'circle-stroke-opacity': 0.3,
     },
   })
 
@@ -234,6 +266,7 @@ function addSourcesAndLayers(
 
 export default function MapView({
   playgrounds,
+  allPlaygrounds,
   onMarkerClick,
   mapTheme,
   routeGeoJSON,
@@ -251,6 +284,7 @@ export default function MapView({
   const mapRef = useRef<maplibregl.Map | null>(null)
   const onClickRef = useRef(onMarkerClick)
   const playgroundsRef = useRef(playgrounds)
+  const allPlaygroundsRef = useRef(allPlaygrounds)
   const routeOrderRef = useRef(routeOrder)
   const routeGeoJSONRef = useRef(routeGeoJSON)
   const mapThemeRef = useRef(mapTheme)
@@ -275,6 +309,7 @@ export default function MapView({
 
   useEffect(() => { onClickRef.current = onMarkerClick }, [onMarkerClick])
   useEffect(() => { playgroundsRef.current = playgrounds }, [playgrounds])
+  useEffect(() => { allPlaygroundsRef.current = allPlaygrounds }, [allPlaygrounds])
   useEffect(() => { routeOrderRef.current = routeOrder }, [routeOrder])
   useEffect(() => { routeGeoJSONRef.current = routeGeoJSON }, [routeGeoJSON])
   useEffect(() => { mapThemeRef.current = mapTheme }, [mapTheme])
@@ -316,6 +351,8 @@ export default function MapView({
       }
       ;(map.getSource('playgrounds') as maplibregl.GeoJSONSource)
         ?.setData(toGeoJSON(playgroundsRef.current, routeOrderRef.current))
+      ;(map.getSource('playgrounds-ghost') as maplibregl.GeoJSONSource)
+        ?.setData(toGhostGeoJSON(allPlaygroundsRef.current, new Set(playgroundsRef.current.map((p) => p.id))))
       ;(map.getSource('route') as maplibregl.GeoJSONSource)
         ?.setData(routeGeoJSONRef.current ?? { type: 'FeatureCollection', features: [] })
       ;(map.getSource('pin') as maplibregl.GeoJSONSource)
@@ -347,9 +384,13 @@ export default function MapView({
 
   useEffect(() => {
     if (!mapLoaded || !mapRef.current) return
-    const source = mapRef.current.getSource('playgrounds') as maplibregl.GeoJSONSource | undefined
-    source?.setData(toGeoJSON(playgrounds, routeOrder))
-  }, [playgrounds, routeOrder, mapLoaded])
+    const map = mapRef.current
+    ;(map.getSource('playgrounds') as maplibregl.GeoJSONSource | undefined)
+      ?.setData(toGeoJSON(playgrounds, routeOrder))
+    const filteredIds = new Set(playgrounds.map((p) => p.id))
+    ;(map.getSource('playgrounds-ghost') as maplibregl.GeoJSONSource | undefined)
+      ?.setData(toGhostGeoJSON(allPlaygrounds, filteredIds))
+  }, [playgrounds, allPlaygrounds, routeOrder, mapLoaded])
 
   useEffect(() => {
     if (!mapLoaded || !mapRef.current) return

@@ -120,6 +120,7 @@ function CityMap({ city }: { city: City }) {
     <div className={styles.app}>
       <MapView
         playgrounds={filteredPlaygrounds}
+        allPlaygrounds={playgrounds}
         onMarkerClick={handleMarkerClick}
         mapTheme={mapTheme}
         routeGeoJSON={routeGeoJSON}
