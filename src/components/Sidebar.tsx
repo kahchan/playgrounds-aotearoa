@@ -382,24 +382,26 @@ export default function Sidebar({
                         isSelected ? styles.itemSelected : '',
                       ].filter(Boolean).join(' ')}
                     >
-                      <div className={styles.itemMain} onClick={() => onSelectPlayground(p)}>
-                        <span className={styles.dot} />
-                        <span className={styles.itemName}>{p.name}</span>
+                      <div className={styles.itemRow}>
+                        <div className={styles.itemMain} onClick={() => onSelectPlayground(p)}>
+                          <span className={styles.dot} />
+                          <span className={styles.itemName}>{p.name}</span>
+                        </div>
+                        <button
+                          className={`${styles.pinStartBtn} ${pinnedStartId === p.id ? styles.pinStartBtnActive : ''}`}
+                          onClick={(e) => { e.stopPropagation(); onTogglePinStart(p.id) }}
+                          title={pinnedStartId === p.id ? 'Clear start point' : 'Set as route start'}
+                        >
+                          <NavigationArrow size={14} weight={pinnedStartId === p.id ? 'fill' : 'regular'} />
+                        </button>
+                        <button
+                          className={`${styles.pinEndBtn} ${pinnedEndId === p.id ? styles.pinEndBtnActive : ''}`}
+                          onClick={(e) => { e.stopPropagation(); onTogglePinEnd(p.id) }}
+                          title={pinnedEndId === p.id ? 'Clear end point' : 'Set as route end'}
+                        >
+                          <Flag size={14} weight={pinnedEndId === p.id ? 'fill' : 'regular'} />
+                        </button>
                       </div>
-                      <button
-                        className={`${styles.pinStartBtn} ${pinnedStartId === p.id ? styles.pinStartBtnActive : ''}`}
-                        onClick={(e) => { e.stopPropagation(); onTogglePinStart(p.id) }}
-                        title={pinnedStartId === p.id ? 'Clear start point' : 'Set as route start'}
-                      >
-                        <NavigationArrow size={14} weight={pinnedStartId === p.id ? 'fill' : 'regular'} />
-                      </button>
-                      <button
-                        className={`${styles.pinEndBtn} ${pinnedEndId === p.id ? styles.pinEndBtnActive : ''}`}
-                        onClick={(e) => { e.stopPropagation(); onTogglePinEnd(p.id) }}
-                        title={pinnedEndId === p.id ? 'Clear end point' : 'Set as route end'}
-                      >
-                        <Flag size={14} weight={pinnedEndId === p.id ? 'fill' : 'regular'} />
-                      </button>
                       {isSelected && steps.length > 0 && (
                         <ul className={styles.stepList}>
                           {steps.map((step, i) => (

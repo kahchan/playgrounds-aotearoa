@@ -281,8 +281,14 @@
 
 .item {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   min-height: 3em;
+}
+
+.itemRow {
+  display: flex;
+  align-items: center;
+  width: 100%;
 }
 
 .itemMain {
