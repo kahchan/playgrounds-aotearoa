@@ -102,10 +102,9 @@
   border: none;
   border-bottom: 1px solid var(--color-border);
   color: var(--color-teal);
-  font-size: 0.72rem;
+  font-size: 1rem;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  font-family: inherit;
+  font-family: 'Caveat', cursive;
   text-align: center;
   padding: 0;
   outline: none;
@@ -122,10 +121,10 @@
 }
 
 .kmLabel {
-  font-size: 0.72rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--color-teal);
-  font-family: inherit;
+  font-family: 'Caveat', cursive;
 }
 
 /* Confirm button */
