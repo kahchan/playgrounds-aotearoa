@@ -24,7 +24,10 @@ export default function CitySwitcher({ currentSlug, onClose }: Props) {
     <div ref={ref} className={styles.panel}>
       <button
         className={styles.backBtn}
-        onClick={() => { navigateToLanding(); onClose() }}
+        onClick={() => {
+          navigateToLanding()
+          onClose()
+        }}
       >
         <ArrowLeft size={13} weight="bold" />
         All cities
@@ -35,7 +38,10 @@ export default function CitySwitcher({ currentSlug, onClose }: Props) {
           <li key={city.slug}>
             <button
               className={`${styles.cityBtn} ${city.slug === currentSlug ? styles.cityBtnActive : ''}`}
-              onClick={() => { navigateToCity(city.slug); onClose() }}
+              onClick={() => {
+                navigateToCity(city.slug)
+                onClose()
+              }}
             >
               {city.label}
             </button>

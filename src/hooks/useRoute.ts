@@ -21,8 +21,7 @@ export interface LegStat {
 }
 
 const MODE_CYCLE: RouteMode[] = ['off', 'north', 'south', 'location']
-const ORS_DIRECTIONS_URL =
-  'https://api.openrouteservice.org/v2/directions/driving-car/geojson'
+const ORS_DIRECTIONS_URL = 'https://api.openrouteservice.org/v2/directions/driving-car/geojson'
 const ORS_OPTIMIZATION_URL = 'https://api.openrouteservice.org/optimization'
 const CHUNK_SIZE = 50
 
@@ -65,8 +64,11 @@ async function fetchChunk(
   const feature = data.features[0]
   const coords: [number, number, number][] = feature.geometry.coordinates
   const wayPts: number[] = feature.properties.way_points
-  const segments: { distance: number; ascent?: number; steps?: { distance: number; instruction: string; name: string; type: number }[] }[] =
-    feature.properties.segments ?? []
+  const segments: {
+    distance: number
+    ascent?: number
+    steps?: { distance: number; instruction: string; name: string; type: number }[]
+  }[] = feature.properties.segments ?? []
   const legs: [number, number, number][][] = []
   const legStats: { distance: number; elevationGain: number; steps: RouteStep[] }[] = []
   for (let i = 0; i < wayPts.length - 1; i++) {
@@ -76,8 +78,7 @@ async function fetchChunk(
     const orsDistance = segments[i]?.distance ?? 0
     const MAX_ELEV = 300
     const orsAscentPlausible =
-      orsAscent != null &&
-      orsAscent <= Math.min(Math.max(orsDistance * 0.15, 50), MAX_ELEV)
+      orsAscent != null && orsAscent <= Math.min(Math.max(orsDistance * 0.15, 50), MAX_ELEV)
     let elevationGain: number
     if (orsAscentPlausible) {
       elevationGain = orsAscent
@@ -94,7 +95,7 @@ async function fetchChunk(
     const steps: RouteStep[] = rawSteps.map((s) => ({
       distance: s.distance,
       instruction: s.instruction,
-      name: s.name === '-' ? null : (s.name || null),
+      name: s.name === '-' ? null : s.name || null,
       type: s.type,
     }))
     legStats.push({ distance: orsDistance, elevationGain, steps })
@@ -109,9 +110,7 @@ async function fetchVroomOrder(
   orsKey: string,
   signal: AbortSignal,
 ): Promise<string[]> {
-  const jobPgs = playgrounds.filter(
-    (p) => p.id !== start.id && (!end || p.id !== end.id),
-  )
+  const jobPgs = playgrounds.filter((p) => p.id !== start.id && (!end || p.id !== end.id))
   const jobs = jobPgs.map((p, i) => ({ id: i, location: [p.lng, p.lat] }))
 
   const vehicle: Record<string, unknown> = {
@@ -188,8 +187,7 @@ export function useRoute(
         return
       }
       navigator.geolocation.getCurrentPosition(
-        (pos) =>
-          runRoute({ lat: pos.coords.latitude, lng: pos.coords.longitude }, orsKey),
+        (pos) => runRoute({ lat: pos.coords.latitude, lng: pos.coords.longitude }, orsKey),
         () => setMode('off'),
         { timeout: 8000 },
       )
@@ -199,10 +197,7 @@ export function useRoute(
     runRoute(undefined, orsKey)
   }, [mode, pinnedStartId, pinnedEndId]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function runRoute(
-    startPos: { lat: number; lng: number } | undefined,
-    orsKey: string,
-  ) {
+  async function runRoute(startPos: { lat: number; lng: number } | undefined, orsKey: string) {
     const playgrounds = allPlaygroundsRef.current
 
     abortRef.current?.abort()
@@ -210,16 +205,11 @@ export function useRoute(
     abortRef.current = controller
     setFetchState('loading')
 
-    const pinnedStart = pinnedStartId
-      ? playgrounds.find((p) => p.id === pinnedStartId)
-      : undefined
-    const pinnedEnd = pinnedEndId
-      ? playgrounds.find((p) => p.id === pinnedEndId)
-      : undefined
+    const pinnedStart = pinnedStartId ? playgrounds.find((p) => p.id === pinnedStartId) : undefined
+    const pinnedEnd = pinnedEndId ? playgrounds.find((p) => p.id === pinnedEndId) : undefined
 
     const start =
-      pinnedStart ??
-      pickStart(playgrounds, mode as 'north' | 'south' | 'location', startPos)
+      pinnedStart ?? pickStart(playgrounds, mode as 'north' | 'south' | 'location', startPos)
     const end = pinnedEnd?.id !== start.id ? pinnedEnd : undefined
 
     const jobCount = playgrounds.length - 1 - (end ? 1 : 0)

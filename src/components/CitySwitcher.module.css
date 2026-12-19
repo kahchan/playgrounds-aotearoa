@@ -26,7 +26,10 @@
   cursor: pointer;
   font-family: inherit;
   text-align: left;
-  transition: background 0.12s, color 0.12s, transform 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s,
+    transform 0.12s;
 }
 
 .backBtn:hover {
@@ -63,7 +66,9 @@
   cursor: pointer;
   font-family: inherit;
   text-align: left;
-  transition: background 0.12s, transform 0.12s;
+  transition:
+    background 0.12s,
+    transform 0.12s;
 }
 
 .cityBtn:hover {

@@ -8,13 +8,13 @@ Exploration over completion. Pick a city, browse its playgrounds on a map, optio
 
 ## Cities (v1)
 
-| City | Source | Notes |
-|---|---|---|
-| Wellington | WCC ArcGIS MapServer (already wired in TDP) | Port `scripts/refresh-playgrounds.mjs` as-is |
-| Kāpiti | https://data-kcdc.opendata.arcgis.com/ | Likely inside parks/reserves layer |
-| Hawke's Bay | Hastings DC + Napier City (two scripts, merge into one dataset) | HBRC is regional, not relevant |
-| Christchurch | https://opendata-christchurchcity.hub.arcgis.com/ + https://gis.ccc.govt.nz/arcgis/rest/services | Strong open data culture |
-| Auckland | https://data-aucklandcouncil.opendata.arcgis.com/ | May publish play *equipment* not playgrounds — dedupe step likely needed |
+| City         | Source                                                                                           | Notes                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Wellington   | WCC ArcGIS MapServer (already wired in TDP)                                                      | Port `scripts/refresh-playgrounds.mjs` as-is                             |
+| Kāpiti       | https://data-kcdc.opendata.arcgis.com/                                                           | Likely inside parks/reserves layer                                       |
+| Hawke's Bay  | Hastings DC + Napier City (two scripts, merge into one dataset)                                  | HBRC is regional, not relevant                                           |
+| Christchurch | https://opendata-christchurchcity.hub.arcgis.com/ + https://gis.ccc.govt.nz/arcgis/rest/services | Strong open data culture                                                 |
+| Auckland     | https://data-aucklandcouncil.opendata.arcgis.com/                                                | May publish play _equipment_ not playgrounds — dedupe step likely needed |
 
 **Risk:** Auckland and possibly Hawke's Bay may give us point-per-piece-of-equipment rather than point-per-site. Per-city refresh script needs a clustering/dedupe step if so.
 
@@ -60,7 +60,14 @@ src/cities/
 Playground shape stays the same as TDP minus `included` (filter at refresh-script time instead):
 
 ```ts
-{ id: string; name: string; lat: number; lng: number; suburb: string | null; source: string }
+{
+  id: string
+  name: string
+  lat: number
+  lng: number
+  suburb: string | null
+  source: string
+}
 ```
 
 ### Hash routing

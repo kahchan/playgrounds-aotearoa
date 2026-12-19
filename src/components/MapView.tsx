@@ -17,7 +17,14 @@ interface Props {
   routeOrder: string[]
   routeActive: boolean
   selectedId: string | null
-  flyTarget: { lat: number; lng: number; nextLat?: number; nextLng?: number; legIndex?: number; seq: number } | null
+  flyTarget: {
+    lat: number
+    lng: number
+    nextLat?: number
+    nextLng?: number
+    legIndex?: number
+    seq: number
+  } | null
   center: [number, number]
   zoom: number
   pinDropMode: boolean
@@ -29,14 +36,12 @@ interface Props {
 
 function getStyleUrl(mapTheme: MapTheme, key: string): string {
   if (mapTheme === 'satellite') return `https://api.maptiler.com/maps/hybrid/style.json?key=${key}`
-  if (mapTheme === 'dark') return `https://api.maptiler.com/maps/streets-v2-dark/style.json?key=${key}`
+  if (mapTheme === 'dark')
+    return `https://api.maptiler.com/maps/streets-v2-dark/style.json?key=${key}`
   return `https://api.maptiler.com/maps/outdoor-v2/style.json?key=${key}`
 }
 
-function toGeoJSON(
-  playgrounds: Playground[],
-  routeOrder: string[],
-): FeatureCollection {
+function toGeoJSON(playgrounds: Playground[], routeOrder: string[]): FeatureCollection {
   const posMap = new Map(routeOrder.map((id, i) => [id, i + 1]))
   return {
     type: 'FeatureCollection',
@@ -69,23 +74,33 @@ function toPinGeoJSON(pinLocation: { lat: number; lng: number } | null): Feature
   if (!pinLocation) return { type: 'FeatureCollection', features: [] }
   return {
     type: 'FeatureCollection',
-    features: [{
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [pinLocation.lng, pinLocation.lat] },
-      properties: {},
-    }],
+    features: [
+      {
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [pinLocation.lng, pinLocation.lat] },
+        properties: {},
+      },
+    ],
   }
 }
 
-function toRadiusGeoJSON(pinLocation: { lat: number; lng: number } | null, radiusKm: number): FeatureCollection {
+function toRadiusGeoJSON(
+  pinLocation: { lat: number; lng: number } | null,
+  radiusKm: number,
+): FeatureCollection {
   if (!pinLocation) return { type: 'FeatureCollection', features: [] }
   return {
     type: 'FeatureCollection',
-    features: [{
-      type: 'Feature',
-      geometry: { type: 'Polygon', coordinates: [circlePolygon(pinLocation.lat, pinLocation.lng, radiusKm)] },
-      properties: {},
-    }],
+    features: [
+      {
+        type: 'Feature',
+        geometry: {
+          type: 'Polygon',
+          coordinates: [circlePolygon(pinLocation.lat, pinLocation.lng, radiusKm)],
+        },
+        properties: {},
+      },
+    ],
   }
 }
 
@@ -118,7 +133,12 @@ function addSourcesAndLayers(
     type: 'line',
     source: 'radius-circle',
     layout: { 'line-join': 'round', 'line-cap': 'round' },
-    paint: { 'line-color': routeColor, 'line-width': 2, 'line-opacity': 0.5, 'line-dasharray': [4, 3] },
+    paint: {
+      'line-color': routeColor,
+      'line-width': 2,
+      'line-opacity': 0.5,
+      'line-dasharray': [4, 3],
+    },
   })
 
   map.addSource('route', {
@@ -218,11 +238,7 @@ function addSourcesAndLayers(
     id: 'route-number',
     type: 'symbol',
     source: 'playgrounds',
-    filter: [
-      'all',
-      ['!', ['has', 'point_count']],
-      ['>', ['get', 'routePos'], 0],
-    ],
+    filter: ['all', ['!', ['has', 'point_count']], ['>', ['get', 'routePos'], 0]],
     layout: {
       'text-field': ['to-string', ['get', 'routePos']],
       'text-size': 9,
@@ -327,17 +343,39 @@ export default function MapView({
     if (!pinDropMode) setCursorPos(null)
   }, [pinDropMode])
 
-  useEffect(() => { onClickRef.current = onMarkerClick }, [onMarkerClick])
-  useEffect(() => { playgroundsRef.current = playgrounds }, [playgrounds])
-  useEffect(() => { allPlaygroundsRef.current = allPlaygrounds }, [allPlaygrounds])
-  useEffect(() => { routeOrderRef.current = routeOrder }, [routeOrder])
-  useEffect(() => { routeGeoJSONRef.current = routeGeoJSON }, [routeGeoJSON])
-  useEffect(() => { mapThemeRef.current = mapTheme }, [mapTheme])
-  useEffect(() => { pinDropModeRef.current = pinDropMode }, [pinDropMode])
-  useEffect(() => { pinLocationRef.current = pinLocation }, [pinLocation])
-  useEffect(() => { radiusKmRef.current = radiusKm }, [radiusKm])
-  useEffect(() => { onMapClickRef.current = onMapClick }, [onMapClick])
-  useEffect(() => { onPanDeltaRef.current = onPanDelta }, [onPanDelta])
+  useEffect(() => {
+    onClickRef.current = onMarkerClick
+  }, [onMarkerClick])
+  useEffect(() => {
+    playgroundsRef.current = playgrounds
+  }, [playgrounds])
+  useEffect(() => {
+    allPlaygroundsRef.current = allPlaygrounds
+  }, [allPlaygrounds])
+  useEffect(() => {
+    routeOrderRef.current = routeOrder
+  }, [routeOrder])
+  useEffect(() => {
+    routeGeoJSONRef.current = routeGeoJSON
+  }, [routeGeoJSON])
+  useEffect(() => {
+    mapThemeRef.current = mapTheme
+  }, [mapTheme])
+  useEffect(() => {
+    pinDropModeRef.current = pinDropMode
+  }, [pinDropMode])
+  useEffect(() => {
+    pinLocationRef.current = pinLocation
+  }, [pinLocation])
+  useEffect(() => {
+    radiusKmRef.current = radiusKm
+  }, [radiusKm])
+  useEffect(() => {
+    onMapClickRef.current = onMapClick
+  }, [onMapClick])
+  useEffect(() => {
+    onPanDeltaRef.current = onPanDelta
+  }, [onPanDelta])
 
   useEffect(() => {
     if (!containerRef.current) return
@@ -359,18 +397,25 @@ export default function MapView({
 
     map.on('click', (e) => {
       if (!pinDropModeRef.current) return
-      const hit = map.queryRenderedFeatures(e.point, { layers: ['markers', 'clusters', 'route-number'] })
+      const hit = map.queryRenderedFeatures(e.point, {
+        layers: ['markers', 'clusters', 'route-number'],
+      })
       if (hit.length) return
       onMapClickRef.current(e.lngLat.lat, e.lngLat.lng)
     })
 
     let panAnchor: maplibregl.LngLat | null = null
-    map.on('movestart', () => { panAnchor = map.getCenter() })
+    map.on('movestart', () => {
+      panAnchor = map.getCenter()
+    })
     map.on('move', () => {
       if (!panAnchor) return
       const container = map.getContainer()
       const nowAt = map.project(panAnchor)
-      onPanDeltaRef.current(nowAt.x - container.clientWidth / 2, nowAt.y - container.clientHeight / 2)
+      onPanDeltaRef.current(
+        nowAt.x - container.clientWidth / 2,
+        nowAt.y - container.clientHeight / 2,
+      )
     })
     map.on('moveend', () => {
       panAnchor = null
@@ -383,16 +428,21 @@ export default function MapView({
       if (!map.getLayer('route-line')) {
         addSourcesAndLayers(map, onClickRef, playgroundsRef, mapThemeRef.current, pinDropModeRef)
       }
-      ;(map.getSource('playgrounds') as maplibregl.GeoJSONSource)
-        ?.setData(toGeoJSON(playgroundsRef.current, routeOrderRef.current))
-      ;(map.getSource('playgrounds-ghost') as maplibregl.GeoJSONSource)
-        ?.setData(toGhostGeoJSON(allPlaygroundsRef.current, new Set(playgroundsRef.current.map((p) => p.id))))
-      ;(map.getSource('route') as maplibregl.GeoJSONSource)
-        ?.setData(routeGeoJSONRef.current ?? { type: 'FeatureCollection', features: [] })
-      ;(map.getSource('pin') as maplibregl.GeoJSONSource)
-        ?.setData(toPinGeoJSON(pinLocationRef.current))
-      ;(map.getSource('radius-circle') as maplibregl.GeoJSONSource)
-        ?.setData(toRadiusGeoJSON(pinLocationRef.current, radiusKmRef.current))
+      ;(map.getSource('playgrounds') as maplibregl.GeoJSONSource)?.setData(
+        toGeoJSON(playgroundsRef.current, routeOrderRef.current),
+      )
+      ;(map.getSource('playgrounds-ghost') as maplibregl.GeoJSONSource)?.setData(
+        toGhostGeoJSON(allPlaygroundsRef.current, new Set(playgroundsRef.current.map((p) => p.id))),
+      )
+      ;(map.getSource('route') as maplibregl.GeoJSONSource)?.setData(
+        routeGeoJSONRef.current ?? { type: 'FeatureCollection', features: [] },
+      )
+      ;(map.getSource('pin') as maplibregl.GeoJSONSource)?.setData(
+        toPinGeoJSON(pinLocationRef.current),
+      )
+      ;(map.getSource('radius-circle') as maplibregl.GeoJSONSource)?.setData(
+        toRadiusGeoJSON(pinLocationRef.current, radiusKmRef.current),
+      )
       mapReadyRef.current = true
       setMapLoaded(true)
     })
@@ -419,11 +469,13 @@ export default function MapView({
   useEffect(() => {
     if (!mapLoaded || !mapRef.current) return
     const map = mapRef.current
-    ;(map.getSource('playgrounds') as maplibregl.GeoJSONSource | undefined)
-      ?.setData(toGeoJSON(playgrounds, routeOrder))
+    ;(map.getSource('playgrounds') as maplibregl.GeoJSONSource | undefined)?.setData(
+      toGeoJSON(playgrounds, routeOrder),
+    )
     const filteredIds = new Set(playgrounds.map((p) => p.id))
-    ;(map.getSource('playgrounds-ghost') as maplibregl.GeoJSONSource | undefined)
-      ?.setData(toGhostGeoJSON(allPlaygrounds, filteredIds))
+    ;(map.getSource('playgrounds-ghost') as maplibregl.GeoJSONSource | undefined)?.setData(
+      toGhostGeoJSON(allPlaygrounds, filteredIds),
+    )
   }, [playgrounds, allPlaygrounds, routeOrder, mapLoaded])
 
   useEffect(() => {
@@ -434,10 +486,12 @@ export default function MapView({
 
   useEffect(() => {
     if (!mapLoaded || !mapRef.current) return
-    ;(mapRef.current.getSource('pin') as maplibregl.GeoJSONSource | undefined)
-      ?.setData(toPinGeoJSON(pinLocation))
-    ;(mapRef.current.getSource('radius-circle') as maplibregl.GeoJSONSource | undefined)
-      ?.setData(toRadiusGeoJSON(pinLocation, radiusKm))
+    ;(mapRef.current.getSource('pin') as maplibregl.GeoJSONSource | undefined)?.setData(
+      toPinGeoJSON(pinLocation),
+    )
+    ;(mapRef.current.getSource('radius-circle') as maplibregl.GeoJSONSource | undefined)?.setData(
+      toRadiusGeoJSON(pinLocation, radiusKm),
+    )
   }, [pinLocation, radiusKm, mapLoaded])
 
   useEffect(() => {
@@ -449,8 +503,7 @@ export default function MapView({
     if (!mapLoaded || !mapRef.current) return
     const map = mapRef.current
     if (!map.getLayer('route-line')) return
-    const nextLegIndex =
-      selectedId && routeOrder.length > 0 ? routeOrder.indexOf(selectedId) : -1
+    const nextLegIndex = selectedId && routeOrder.length > 0 ? routeOrder.indexOf(selectedId) : -1
 
     if (nextLegIndex === -1) {
       map.setPaintProperty('route-line', 'line-opacity', 0.5)
@@ -494,7 +547,10 @@ export default function MapView({
       }
 
       map.fitBounds(
-        [[minLng, minLat], [maxLng, maxLat]],
+        [
+          [minLng, minLat],
+          [maxLng, maxLat],
+        ],
         { padding, maxZoom: 16, duration: 600 },
       )
     } else {
@@ -520,7 +576,9 @@ export default function MapView({
       setDropAnim({ x, y, key: Date.now() })
       dropTimerRef.current = setTimeout(() => setDropAnim(null), 900)
     }
-    return () => { if (dropTimerRef.current) clearTimeout(dropTimerRef.current) }
+    return () => {
+      if (dropTimerRef.current) clearTimeout(dropTimerRef.current)
+    }
   }, [pinLocation, mapLoaded])
 
   return (
@@ -542,7 +600,11 @@ export default function MapView({
         <div className={styles.dropBanner}>📍 Tap anywhere to drop a pin</div>
       )}
       {dropAnim && (
-        <div key={dropAnim.key} className={styles.dropAnim} style={{ left: dropAnim.x, top: dropAnim.y }}>
+        <div
+          key={dropAnim.key}
+          className={styles.dropAnim}
+          style={{ left: dropAnim.x, top: dropAnim.y }}
+        >
           <div className={styles.dropDot} />
           <div className={styles.dropRing} />
         </div>

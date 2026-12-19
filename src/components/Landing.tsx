@@ -11,9 +11,7 @@ export default function Landing() {
     for (const city of CITIES) {
       fetch(`${import.meta.env.BASE_URL}${city.dataPath}`)
         .then((r) => r.json())
-        .then((data: unknown[]) =>
-          setCounts((prev) => ({ ...prev, [city.slug]: data.length })),
-        )
+        .then((data: unknown[]) => setCounts((prev) => ({ ...prev, [city.slug]: data.length })))
         .catch(() => {})
     }
   }, [])
@@ -27,17 +25,13 @@ export default function Landing() {
         </div>
 
         <p className={styles.blurb}>
-          Explore playgrounds across Aotearoa. Pick a city, browse on a map,
-          and optionally generate a road-driving tour.
+          Explore playgrounds across Aotearoa. Pick a city, browse on a map, and optionally generate
+          a road-driving tour.
         </p>
 
         <p className={styles.byline}>
           I'm Kah, a designer learning by building.{' '}
-          <a
-            href="https://www.linkedin.com/in/kahchan"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a href="https://www.linkedin.com/in/kahchan" target="_blank" rel="noreferrer">
             Find me on LinkedIn.
           </a>
         </p>
@@ -53,14 +47,12 @@ export default function Landing() {
           >
             {CITIES.map((city) => (
               <option key={city.slug} value={city.slug}>
-                {city.label}{counts[city.slug] !== undefined ? ` · ${counts[city.slug]}` : ''}
+                {city.label}
+                {counts[city.slug] !== undefined ? ` · ${counts[city.slug]}` : ''}
               </option>
             ))}
           </select>
-          <button
-            className={styles.goBtn}
-            onClick={() => navigateToCity(selectedSlug)}
-          >
+          <button className={styles.goBtn} onClick={() => navigateToCity(selectedSlug)}>
             Explore
           </button>
         </div>

@@ -159,7 +159,10 @@
   padding: 0.45rem 0.85rem;
   cursor: pointer;
   font-family: inherit;
-  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.12s;
 }
 
 .cityCard:hover {

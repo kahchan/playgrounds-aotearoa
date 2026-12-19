@@ -10,9 +10,7 @@ const OUTPUT_PATH = join(__dirname, '..', 'public', 'auckland.json')
 // Park Asset Location — filter to playground asset types
 const AC_BASE =
   'https://services1.arcgis.com/n4yPwebTjJCmXB6W/arcgis/rest/services/Park_Asset_Location/FeatureServer/0/query'
-const FILTER = encodeURIComponent(
-  "AssetType LIKE 'Playground%' OR AssetType LIKE 'Playspace%'",
-)
+const FILTER = encodeURIComponent("AssetType LIKE 'Playground%' OR AssetType LIKE 'Playspace%'")
 const FIELDS = 'OBJECTID,AssetType,SITE,SITEDESCRIPTION,LOCALBOARD'
 
 async function fetchPage(offset) {
@@ -63,7 +61,9 @@ async function main() {
   })
 
   if (deduped.length < playgrounds.length) {
-    console.log(`  Deduplicated ${playgrounds.length - deduped.length} same-site duplicates → ${deduped.length}`)
+    console.log(
+      `  Deduplicated ${playgrounds.length - deduped.length} same-site duplicates → ${deduped.length}`,
+    )
   } else {
     console.log(`  ${deduped.length} playgrounds`)
   }

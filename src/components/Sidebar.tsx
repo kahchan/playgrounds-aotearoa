@@ -1,9 +1,20 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import {
-  Sun, Moon, GlobeHemisphereWest, X,
-  CaretRight, ArrowDown, ArrowUp, Crosshair,
-  ArrowsClockwise, NavigationArrow, Flag, MapPin,
-  ArrowBendDownLeft, ArrowBendDownRight, ArrowUDownLeft,
+  Sun,
+  Moon,
+  GlobeHemisphereWest,
+  X,
+  CaretRight,
+  ArrowDown,
+  ArrowUp,
+  Crosshair,
+  ArrowsClockwise,
+  NavigationArrow,
+  Flag,
+  MapPin,
+  ArrowBendDownLeft,
+  ArrowBendDownRight,
+  ArrowUDownLeft,
   DownloadSimple,
 } from '@phosphor-icons/react'
 import type { FeatureCollection, LineString } from 'geojson'
@@ -56,14 +67,29 @@ function fmtStepDist(m: number): string {
 function stepIcon(step: RouteStep) {
   const p = { size: 13 } as const
   switch (step.type) {
-    case 0: case 2: case 4: case 12: return <ArrowBendDownLeft {...p} />
-    case 1: case 3: case 5: case 13: return <ArrowBendDownRight {...p} />
-    case 6: return <ArrowUp {...p} />
-    case 7: case 8: return <ArrowsClockwise {...p} />
-    case 9: return <ArrowUDownLeft {...p} />
-    case 10: return <Flag {...p} weight="fill" />
-    case 11: return <NavigationArrow {...p} weight="fill" />
-    default: return <ArrowUp {...p} />
+    case 0:
+    case 2:
+    case 4:
+    case 12:
+      return <ArrowBendDownLeft {...p} />
+    case 1:
+    case 3:
+    case 5:
+    case 13:
+      return <ArrowBendDownRight {...p} />
+    case 6:
+      return <ArrowUp {...p} />
+    case 7:
+    case 8:
+      return <ArrowsClockwise {...p} />
+    case 9:
+      return <ArrowUDownLeft {...p} />
+    case 10:
+      return <Flag {...p} weight="fill" />
+    case 11:
+      return <NavigationArrow {...p} weight="fill" />
+    default:
+      return <ArrowUp {...p} />
   }
 }
 
@@ -100,9 +126,10 @@ export default function Sidebar({
   const itemRefs = useRef<Map<string, HTMLElement>>(new Map())
   const bodyRef = useRef<HTMLDivElement>(null)
 
-  const totalDistKm = routeLegs && routeLegs.length > 1
-    ? routeLegs.slice(1).reduce((sum, l) => sum + l.distance, 0) / 1000
-    : null
+  const totalDistKm =
+    routeLegs && routeLegs.length > 1
+      ? routeLegs.slice(1).reduce((sum, l) => sum + l.distance, 0) / 1000
+      : null
 
   const suburbGroups = useMemo((): SuburbGroup[] => {
     const map = new Map<string, Playground[]>()
@@ -122,10 +149,7 @@ export default function Sidebar({
 
   const hasNamedSuburbs = suburbGroups.length >= 2
 
-  const routeLegMap = useMemo(
-    () => new Map((routeLegs ?? []).map((l) => [l.id, l])),
-    [routeLegs],
-  )
+  const routeLegMap = useMemo(() => new Map((routeLegs ?? []).map((l) => [l.id, l])), [routeLegs])
 
   const sortedAlpha = useMemo(
     () => [...playgrounds].sort((a, b) => a.name.localeCompare(b.name)),
@@ -135,7 +159,11 @@ export default function Sidebar({
   const displayCount = suburbFilter
     ? (suburbGroups.find((g) => g.suburb === suburbFilter)?.playgrounds.length ?? 0)
     : playgrounds.length
-  const displayLabel = pinLocation ? 'nearby' : (suburbFilter && hasNamedSuburbs) ? 'in suburb' : 'total'
+  const displayLabel = pinLocation
+    ? 'nearby'
+    : suburbFilter && hasNamedSuburbs
+      ? 'in suburb'
+      : 'total'
 
   useEffect(() => {
     if (suburbFilter) {
@@ -177,7 +205,8 @@ export default function Sidebar({
       if (bodyEl && itemEl) {
         const bodyRect = bodyEl.getBoundingClientRect()
         const itemRect = itemEl.getBoundingClientRect()
-        const offset = itemRect.top - bodyRect.top - bodyEl.clientHeight / 2 + itemEl.clientHeight / 2
+        const offset =
+          itemRect.top - bodyRect.top - bodyEl.clientHeight / 2 + itemEl.clientHeight / 2
         bodyEl.scrollBy({ top: offset, behavior: 'smooth' })
       }
     }, 320)
@@ -227,28 +256,29 @@ export default function Sidebar({
             .filter(Boolean)
             .join(' ')}
         >
-          <div
-            className={styles.itemMain}
-            onClick={() => onSelectPlayground(p)}
-          >
+          <div className={styles.itemMain} onClick={() => onSelectPlayground(p)}>
             <span className={styles.dot} />
             <span className={styles.itemName}>{p.name}</span>
-            {p.distKm !== undefined && (
-              <span className={styles.itemDist}>{fmtDist(p.distKm)}</span>
-            )}
+            {p.distKm !== undefined && <span className={styles.itemDist}>{fmtDist(p.distKm)}</span>}
           </div>
           {routeOrder && (
             <>
               <button
                 className={`${styles.pinStartBtn} ${pinnedStartId === p.id ? styles.pinStartBtnActive : ''}`}
-                onClick={(e) => { e.stopPropagation(); onTogglePinStart(p.id) }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onTogglePinStart(p.id)
+                }}
                 title={pinnedStartId === p.id ? 'Clear start point' : 'Set as route start'}
               >
                 <NavigationArrow size={14} weight={pinnedStartId === p.id ? 'fill' : 'regular'} />
               </button>
               <button
                 className={`${styles.pinEndBtn} ${pinnedEndId === p.id ? styles.pinEndBtnActive : ''}`}
-                onClick={(e) => { e.stopPropagation(); onTogglePinEnd(p.id) }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onTogglePinEnd(p.id)
+                }}
                 title={pinnedEndId === p.id ? 'Clear end point' : 'Set as route end'}
               >
                 <Flag size={14} weight={pinnedEndId === p.id ? 'fill' : 'regular'} />
@@ -283,11 +313,7 @@ export default function Sidebar({
               </div>
             </div>
             <div className={styles.headerIcons}>
-              <button
-                className={styles.themeBtn}
-                onClick={onToggleDark}
-                aria-label={themeLabel}
-              >
+              <button className={styles.themeBtn} onClick={onToggleDark} aria-label={themeLabel}>
                 <ThemeIcon size={18} weight="fill" />
               </button>
               <button
@@ -297,11 +323,7 @@ export default function Sidebar({
               >
                 <GlobeHemisphereWest size={18} weight={satellite ? 'fill' : 'regular'} />
               </button>
-              <button
-                className={styles.closeBtn}
-                onClick={onClose}
-                aria-label="Close sidebar"
-              >
+              <button className={styles.closeBtn} onClick={onClose} aria-label="Close sidebar">
                 <X size={18} weight="bold" />
               </button>
             </div>
@@ -315,15 +337,19 @@ export default function Sidebar({
                   routeOn ? styles.routeBtnActive : '',
                   isRouteLoading ? styles.routeBtnLoading : '',
                   isRouteError ? styles.routeBtnError : '',
-                ].filter(Boolean).join(' ')}
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
                 onClick={() => onSetRouteMode(routeOn ? 'off' : 'north')}
-                title={isRouteError ? 'Route unavailable' : routeOn ? 'Turn route off' : 'Turn route on'}
+                title={
+                  isRouteError ? 'Route unavailable' : routeOn ? 'Turn route off' : 'Turn route on'
+                }
               >
                 {isRouteLoading ? <ArrowsClockwise size={14} className={styles.spin} /> : null}
                 Route
               </button>
-              {routeOn && (
-                isCustomRoute ? (
+              {routeOn &&
+                (isCustomRoute ? (
                   <span className={styles.routeDirectionCustom}>Custom</span>
                 ) : (
                   <span className={styles.routeDirectionGroup}>
@@ -331,20 +357,25 @@ export default function Sidebar({
                       className={`${styles.routeDirectionBtn} ${routeMode === 'north' ? styles.routeDirectionBtnActive : ''}`}
                       onClick={() => onSetRouteMode('north')}
                       title="Start from northernmost"
-                    ><ArrowDown size={14} /></button>
+                    >
+                      <ArrowDown size={14} />
+                    </button>
                     <button
                       className={`${styles.routeDirectionBtn} ${routeMode === 'south' ? styles.routeDirectionBtnActive : ''}`}
                       onClick={() => onSetRouteMode('south')}
                       title="Start from southernmost"
-                    ><ArrowUp size={14} /></button>
+                    >
+                      <ArrowUp size={14} />
+                    </button>
                     <button
                       className={`${styles.routeDirectionBtn} ${routeMode === 'location' ? styles.routeDirectionBtnActive : ''}`}
                       onClick={() => onSetRouteMode('location')}
                       title="Start from your location"
-                    ><Crosshair size={14} /></button>
+                    >
+                      <Crosshair size={14} />
+                    </button>
                   </span>
-                )
-              )}
+                ))}
               {routeFetchState === 'ready' && totalDistKm !== null && (
                 <span className={styles.routeDist}>{totalDistKm.toFixed(1)} km</span>
               )}
@@ -358,9 +389,11 @@ export default function Sidebar({
                 value={suburbFilter}
                 onChange={(e) => onSuburbFilter(e.target.value)}
               >
-                <option value=''>All suburbs</option>
+                <option value="">All suburbs</option>
                 {suburbGroups.map(({ suburb }) => (
-                  <option key={suburb} value={suburb}>{suburb}</option>
+                  <option key={suburb} value={suburb}>
+                    {suburb}
+                  </option>
                 ))}
               </select>
             </div>
@@ -370,7 +403,10 @@ export default function Sidebar({
         {pinLocation && (
           <div className={styles.filterBanner}>
             <MapPin size={12} weight="fill" />
-            <span>{playgrounds.length} playground{playgrounds.length !== 1 ? 's' : ''} within {radiusKm} km</span>
+            <span>
+              {playgrounds.length} playground{playgrounds.length !== 1 ? 's' : ''} within {radiusKm}{' '}
+              km
+            </span>
             <button className={styles.filterClear} onClick={onClearPin} title="Clear filter">
               <X size={11} weight="bold" />
             </button>
@@ -397,7 +433,9 @@ export default function Sidebar({
                         styles.item,
                         flashId === p.id ? styles.itemFlash : '',
                         isSelected ? styles.itemSelected : '',
-                      ].filter(Boolean).join(' ')}
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
                     >
                       <div className={styles.itemRow}>
                         <div className={styles.itemMain} onClick={() => onSelectPlayground(p)}>
@@ -406,14 +444,25 @@ export default function Sidebar({
                         </div>
                         <button
                           className={`${styles.pinStartBtn} ${pinnedStartId === p.id ? styles.pinStartBtnActive : ''}`}
-                          onClick={(e) => { e.stopPropagation(); onTogglePinStart(p.id) }}
-                          title={pinnedStartId === p.id ? 'Clear start point' : 'Set as route start'}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onTogglePinStart(p.id)
+                          }}
+                          title={
+                            pinnedStartId === p.id ? 'Clear start point' : 'Set as route start'
+                          }
                         >
-                          <NavigationArrow size={14} weight={pinnedStartId === p.id ? 'fill' : 'regular'} />
+                          <NavigationArrow
+                            size={14}
+                            weight={pinnedStartId === p.id ? 'fill' : 'regular'}
+                          />
                         </button>
                         <button
                           className={`${styles.pinEndBtn} ${pinnedEndId === p.id ? styles.pinEndBtnActive : ''}`}
-                          onClick={(e) => { e.stopPropagation(); onTogglePinEnd(p.id) }}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onTogglePinEnd(p.id)
+                          }}
                           title={pinnedEndId === p.id ? 'Clear end point' : 'Set as route end'}
                         >
                           <Flag size={14} weight={pinnedEndId === p.id ? 'fill' : 'regular'} />
@@ -423,13 +472,19 @@ export default function Sidebar({
                         <ul className={styles.stepList}>
                           {steps.map((step, i) => (
                             <li key={i} className={styles.stepItem}>
-                              <span className={`${styles.stepIcon} ${step.type === 10 ? styles.stepIconArrive : ''}`}>
+                              <span
+                                className={`${styles.stepIcon} ${step.type === 10 ? styles.stepIconArrive : ''}`}
+                              >
                                 {stepIcon(step)}
                               </span>
                               {step.type !== 10 && (
-                                <span className={styles.stepDist}>{fmtStepDist(step.distance)}</span>
+                                <span className={styles.stepDist}>
+                                  {fmtStepDist(step.distance)}
+                                </span>
                               )}
-                              <span className={`${styles.stepText} ${step.type === 10 ? styles.stepTextArrive : ''}`}>
+                              <span
+                                className={`${styles.stepText} ${step.type === 10 ? styles.stepTextArrive : ''}`}
+                              >
                                 {step.instruction}
                               </span>
                             </li>
@@ -442,18 +497,16 @@ export default function Sidebar({
               })}
             </ul>
           ) : pinLocation && sortedByDistance ? (
-            <ul className={styles.flatList}>
-              {sortedByDistance.map((p) => renderItem(p))}
-            </ul>
+            <ul className={styles.flatList}>{sortedByDistance.map((p) => renderItem(p))}</ul>
           ) : hasNamedSuburbs ? (
-            (suburbFilter ? suburbGroups.filter((g) => g.suburb === suburbFilter) : suburbGroups).map(({ suburb, playgrounds: pgs }) => {
+            (suburbFilter
+              ? suburbGroups.filter((g) => g.suburb === suburbFilter)
+              : suburbGroups
+            ).map(({ suburb, playgrounds: pgs }) => {
               const isExpanded = expandedSuburbs.has(suburb)
               return (
                 <div key={suburb} className={styles.suburbSection}>
-                  <button
-                    className={styles.suburbHeader}
-                    onClick={() => toggleSuburb(suburb)}
-                  >
+                  <button className={styles.suburbHeader} onClick={() => toggleSuburb(suburb)}>
                     <CaretRight
                       size={14}
                       weight="bold"
@@ -463,17 +516,13 @@ export default function Sidebar({
                     <span className={styles.suburbCount}>{pgs.length}</span>
                   </button>
                   {isExpanded && (
-                    <ul className={styles.suburbList}>
-                      {pgs.map((p) => renderItem(p))}
-                    </ul>
+                    <ul className={styles.suburbList}>{pgs.map((p) => renderItem(p))}</ul>
                   )}
                 </div>
               )
             })
           ) : (
-            <ul className={styles.flatList}>
-              {sortedAlpha.map((p) => renderItem(p))}
-            </ul>
+            <ul className={styles.flatList}>{sortedAlpha.map((p) => renderItem(p))}</ul>
           )}
         </div>
       </aside>

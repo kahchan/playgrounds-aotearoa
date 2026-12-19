@@ -7,7 +7,11 @@
 }
 
 :root {
-  font-family: 'Red Hat Display', system-ui, -apple-system, sans-serif;
+  font-family:
+    'Red Hat Display',
+    system-ui,
+    -apple-system,
+    sans-serif;
 
   /* grey-olive + highlighter palette (default dark) */
   --color-bg: #1a1c16;
@@ -29,14 +33,14 @@
   --color-bg: #eae6d4;
   --color-surface: #f5f1e3;
   --color-surface-2: #dedad0;
-  --color-border: rgba(30, 32, 24, 0.10);
+  --color-border: rgba(30, 32, 24, 0.1);
   --color-text: #1e2018;
-  --color-muted: rgba(30, 32, 24, 0.50);
+  --color-muted: rgba(30, 32, 24, 0.5);
   --color-teal: #c23d14;
-  --color-teal-dim: rgba(194, 61, 20, 0.10);
+  --color-teal-dim: rgba(194, 61, 20, 0.1);
   --color-teal-border: rgba(194, 61, 20, 0.4);
   --color-pink: #9e3010;
-  --color-pink-dim: rgba(158, 48, 16, 0.10);
+  --color-pink-dim: rgba(158, 48, 16, 0.1);
   --color-pink-border: rgba(158, 48, 16, 0.4);
   --color-error: #c23d14;
 }

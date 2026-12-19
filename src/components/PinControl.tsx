@@ -59,11 +59,7 @@ export default function PinControl({
             >
               <PencilSimple size={12} />
             </button>
-            <button
-              className={styles.clearBtn}
-              onClick={onClearPin}
-              title="Clear pin"
-            >
+            <button className={styles.clearBtn} onClick={onClearPin} title="Clear pin">
               <X size={12} weight="bold" />
             </button>
           </div>

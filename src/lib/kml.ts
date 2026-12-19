@@ -30,9 +30,7 @@ function buildKml(
   let routePlacemark = ''
   if (routeGeoJSON && routeGeoJSON.features.length > 0) {
     const allCoords = routeGeoJSON.features.flatMap((f) => f.geometry.coordinates)
-    const coordStr = allCoords
-      .map((c) => `${c[0]},${c[1]},${c[2] ?? 0}`)
-      .join(' ')
+    const coordStr = allCoords.map((c) => `${c[0]},${c[1]},${c[2] ?? 0}`).join(' ')
     // KML color is AABBGGRR; accent #e85c2a → ff2a5ce8
     routePlacemark = `
     <Placemark>

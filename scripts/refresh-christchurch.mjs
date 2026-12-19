@@ -15,7 +15,9 @@ const CCC_ENDPOINT =
 // Christchurch city bbox for OSM locality lookup
 const BBOX = '-43.65,172.40,-43.40,172.85'
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter'
-const OVERPASS_HEADERS = { 'User-Agent': 'playgrounds-aotearoa/1.0 (https://github.com/kahchan/playgrounds-aotearoa)' }
+const OVERPASS_HEADERS = {
+  'User-Agent': 'playgrounds-aotearoa/1.0 (https://github.com/kahchan/playgrounds-aotearoa)',
+}
 
 async function fetchEquipment() {
   const res = await fetch(CCC_ENDPOINT)

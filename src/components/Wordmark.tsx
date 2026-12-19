@@ -37,7 +37,7 @@ export default function Wordmark({ city, panDelta, mapMoving }: Props) {
           aria-label="Switch city"
           style={{
             transform: `translate(${tx}px, ${ty}px) rotate(${pressRotate}deg)`,
-            transition: pressed ? 'transform 0.08s ease' : (mapMoving ? NONE : SPRING),
+            transition: pressed ? 'transform 0.08s ease' : mapMoving ? NONE : SPRING,
           }}
         >
           <div
@@ -60,10 +60,7 @@ export default function Wordmark({ city, panDelta, mapMoving }: Props) {
           </div>
         </button>
         {switcherOpen && (
-          <CitySwitcher
-            currentSlug={city.slug}
-            onClose={() => setSwitcherOpen(false)}
-          />
+          <CitySwitcher currentSlug={city.slug} onClose={() => setSwitcherOpen(false)} />
         )}
       </div>
     </div>

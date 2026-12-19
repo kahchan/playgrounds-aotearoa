@@ -12,7 +12,9 @@ const BBOX = '-40.95,174.85,-40.60,175.25'
 
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter'
 
-const OVERPASS_HEADERS = { 'User-Agent': 'playgrounds-aotearoa/1.0 (https://github.com/kahchan/playgrounds-aotearoa)' }
+const OVERPASS_HEADERS = {
+  'User-Agent': 'playgrounds-aotearoa/1.0 (https://github.com/kahchan/playgrounds-aotearoa)',
+}
 
 async function overpassQuery(query) {
   const url = new URL(OVERPASS_URL)
@@ -106,7 +108,9 @@ async function main() {
   })
 
   if (deduped.length < playgrounds.length) {
-    console.log(`  Deduplicated ${playgrounds.length - deduped.length} node/way overlaps → ${deduped.length} total`)
+    console.log(
+      `  Deduplicated ${playgrounds.length - deduped.length} node/way overlaps → ${deduped.length} total`,
+    )
   }
 
   writeFileSync(OUTPUT_PATH, JSON.stringify(deduped, null, 2) + '\n')

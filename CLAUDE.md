@@ -55,6 +55,7 @@ Adding a city = refresh script (if the council has open data) → `public/<city>
 → entry in `src/cities/index.ts` (kept in north-to-south order).
 
 Gotchas:
+
 - Some councils publish point-per-equipment, not point-per-site (Auckland) —
   `dedup.mjs` merges by proximity; run it on any suspiciously dense dataset.
 - Suburb data doesn't exist for every city; the UI hides suburb controls when absent.

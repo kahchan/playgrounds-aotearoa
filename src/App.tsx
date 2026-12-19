@@ -46,14 +46,18 @@ function CityMap({ city }: { city: City }) {
       if (!raw) return null
       const { lat, lng } = JSON.parse(raw)
       return typeof lat === 'number' && typeof lng === 'number' ? { lat, lng } : null
-    } catch { return null }
+    } catch {
+      return null
+    }
   })
   const [radiusKm, setRadiusKm] = useState(() => {
     try {
       const raw = localStorage.getItem(`pg-radius-${city.slug}`)
       const v = raw ? Number(raw) : 2
       return v >= 0.5 && v <= 10 ? v : 2
-    } catch { return 2 }
+    } catch {
+      return 2
+    }
   })
   const [pinDropMode, setPinDropMode] = useState(false)
 

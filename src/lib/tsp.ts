@@ -20,9 +20,7 @@ export function nearestNeighbour(
   cost: (a: Point, b: Point) => number = euclidean,
 ): Point[] {
   if (points.length === 0) return []
-  const remaining = new Set(
-    points.filter((p) => p.id !== start.id && (!end || p.id !== end.id)),
-  )
+  const remaining = new Set(points.filter((p) => p.id !== start.id && (!end || p.id !== end.id)))
   const route: Point[] = [start]
   while (remaining.size > 0) {
     const last = route[route.length - 1]
@@ -43,10 +41,7 @@ export function nearestNeighbour(
 }
 
 // Standard 2-opt: preserves first and last elements by construction.
-export function twoOpt(
-  route: Point[],
-  cost: (a: Point, b: Point) => number = euclidean,
-): Point[] {
+export function twoOpt(route: Point[], cost: (a: Point, b: Point) => number = euclidean): Point[] {
   const n = route.length
   if (n < 4) return route
   let best = [...route]
@@ -75,9 +70,7 @@ export function pickStart(
 ): Point {
   if (mode === 'south') return [...points].sort((a, b) => a.lat - b.lat)[0]
   if (mode === 'location' && userPos) {
-    return [...points].sort(
-      (a, b) => euclidean(a, userPos) - euclidean(b, userPos),
-    )[0]
+    return [...points].sort((a, b) => euclidean(a, userPos) - euclidean(b, userPos))[0]
   }
   return [...points].sort((a, b) => b.lat - a.lat)[0]
 }
@@ -95,15 +88,8 @@ function orderCluster(
   const entryInCluster =
     cluster.find((p) => p.id === entry.id) ??
     cluster.reduce((best, p) => (cost(entry, p) < cost(entry, best) ? p : best))
-  const fixedEndInCluster = fixedEnd
-    ? cluster.find((p) => p.id === fixedEnd.id)
-    : undefined
-  const ordered = nearestNeighbour(
-    cluster,
-    entryInCluster,
-    fixedEndInCluster,
-    cost,
-  )
+  const fixedEndInCluster = fixedEnd ? cluster.find((p) => p.id === fixedEnd.id) : undefined
+  const ordered = nearestNeighbour(cluster, entryInCluster, fixedEndInCluster, cost)
   return twoOpt(ordered, cost)
 }
 
@@ -141,9 +127,7 @@ export function clusterFirstRoute(
   const endCluster = end ? findClusterOf(end) : undefined
 
   // Build pending set of clusters (all except start; end will be reserved)
-  const pending = new Set(
-    [...clusterMap.values()].filter((c) => c !== startCluster),
-  )
+  const pending = new Set([...clusterMap.values()].filter((c) => c !== startCluster))
 
   // 2. Greedy: order start cluster first, then pick cheapest-entry cluster at each step.
   const result: Point[] = []

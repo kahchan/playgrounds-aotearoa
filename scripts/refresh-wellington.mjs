@@ -13,8 +13,7 @@ const WCC_ENDPOINT =
 
 async function fetchPlaygrounds() {
   const res = await fetch(WCC_ENDPOINT)
-  if (!res.ok)
-    throw new Error(`WCC fetch failed: ${res.status} ${res.statusText}`)
+  if (!res.ok) throw new Error(`WCC fetch failed: ${res.status} ${res.statusText}`)
   return res.json()
 }
 
@@ -60,11 +59,7 @@ function merge(existing, incoming) {
       ...fresh,
       suburb: fresh.suburb ?? prev.suburb ?? null,
     }
-    if (
-      prev.name !== fresh.name ||
-      prev.lat !== fresh.lat ||
-      prev.lng !== fresh.lng
-    ) {
+    if (prev.name !== fresh.name || prev.lat !== fresh.lat || prev.lng !== fresh.lng) {
       updated.push(fresh.name)
     }
     return next
@@ -96,9 +91,7 @@ async function main() {
     process.exit(0)
   }
 
-  const incoming = geojson.features
-    .filter((f) => f.geometry?.type === 'Point')
-    .map(toPlayground)
+  const incoming = geojson.features.filter((f) => f.geometry?.type === 'Point').map(toPlayground)
 
   const existing = loadExisting()
   const { merged, added, updated, removed } = merge(existing, incoming)

@@ -11,7 +11,9 @@ const OUTPUT_PATH = join(__dirname, '..', 'public', 'hawkes-bay.json')
 const BBOX = '-39.80,176.70,-39.40,177.00'
 
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter'
-const OVERPASS_HEADERS = { 'User-Agent': 'playgrounds-aotearoa/1.0 (https://github.com/kahchan/playgrounds-aotearoa)' }
+const OVERPASS_HEADERS = {
+  'User-Agent': 'playgrounds-aotearoa/1.0 (https://github.com/kahchan/playgrounds-aotearoa)',
+}
 
 async function overpassQuery(query) {
   const url = new URL(OVERPASS_URL)
@@ -61,7 +63,7 @@ function nearestLocality(lat, lng, localities) {
 }
 
 async function main() {
-  console.log('Fetching Hawke\'s Bay playgrounds from OpenStreetMap…')
+  console.log("Fetching Hawke's Bay playgrounds from OpenStreetMap…")
   const [pgData, locData] = await Promise.all([fetchPlaygrounds(), fetchLocalities()])
 
   const localities = locData.elements
@@ -106,7 +108,9 @@ async function main() {
   })
 
   if (deduped.length < playgrounds.length) {
-    console.log(`  Deduplicated ${playgrounds.length - deduped.length} overlaps → ${deduped.length} total`)
+    console.log(
+      `  Deduplicated ${playgrounds.length - deduped.length} overlaps → ${deduped.length} total`,
+    )
   } else {
     console.log(`  ${deduped.length} playgrounds`)
   }

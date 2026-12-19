@@ -8,13 +8,19 @@ export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: numb
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
-export function circlePolygon(lat: number, lng: number, radiusKm: number, steps = 64): [number, number][] {
+export function circlePolygon(
+  lat: number,
+  lng: number,
+  radiusKm: number,
+  steps = 64,
+): [number, number][] {
   const R = 6371
   const coords: [number, number][] = []
   for (let i = 0; i <= steps; i++) {
     const angle = (i / steps) * 2 * Math.PI
     const dLat = (radiusKm / R) * (180 / Math.PI) * Math.cos(angle)
-    const dLng = ((radiusKm / R) * (180 / Math.PI) * Math.sin(angle)) / Math.cos((lat * Math.PI) / 180)
+    const dLng =
+      ((radiusKm / R) * (180 / Math.PI) * Math.sin(angle)) / Math.cos((lat * Math.PI) / 180)
     coords.push([lng + dLng, lat + dLat])
   }
   return coords

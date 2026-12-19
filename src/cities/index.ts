@@ -18,7 +18,7 @@ export const CITIES: City[] = [
   {
     slug: 'auckland-north',
     label: 'Auckland North',
-    center: [174.7071, -36.6910],
+    center: [174.7071, -36.691],
     zoom: 10,
     dataPath: 'auckland-north.json',
   },
@@ -159,7 +159,7 @@ export const CITIES: City[] = [
   {
     slug: 'timaru',
     label: 'Timaru',
-    center: [171.2550, -44.3966],
+    center: [171.255, -44.3966],
     zoom: 13,
     dataPath: 'timaru.json',
   },
@@ -180,7 +180,7 @@ export const CITIES: City[] = [
   {
     slug: 'invercargill',
     label: 'Invercargill',
-    center: [168.3537, -46.4140],
+    center: [168.3537, -46.414],
     zoom: 13,
     dataPath: 'invercargill.json',
   },

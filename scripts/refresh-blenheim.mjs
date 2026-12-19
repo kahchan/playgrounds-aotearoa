@@ -17,7 +17,9 @@ const SERVERS = [
   'https://overpass.openstreetmap.ru/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
 ]
-const HEADERS = { 'User-Agent': 'playgrounds-aotearoa/1.0 (https://github.com/kahchan/playgrounds-aotearoa)' }
+const HEADERS = {
+  'User-Agent': 'playgrounds-aotearoa/1.0 (https://github.com/kahchan/playgrounds-aotearoa)',
+}
 
 async function overpassQuery(query) {
   for (const server of SERVERS) {
@@ -32,19 +34,23 @@ async function overpassQuery(query) {
       return res.json()
     } catch (e) {
       console.log(`  ${new URL(server).hostname}: ${e.message}`)
-      await new Promise(r => setTimeout(r, 2000))
+      await new Promise((r) => setTimeout(r, 2000))
     }
   }
   throw new Error('All Overpass servers failed')
 }
 
 function nearestLocality(lat, lng, localities) {
-  let best = null, bestDist = Infinity
+  let best = null,
+    bestDist = Infinity
   for (const loc of localities) {
     const dlat = lat - loc.lat
     const dlng = (lng - loc.lng) * Math.cos((lat * Math.PI) / 180)
     const dist = dlat * dlat + dlng * dlng
-    if (dist < bestDist) { bestDist = dist; best = loc }
+    if (dist < bestDist) {
+      bestDist = dist
+      best = loc
+    }
   }
   return best
 }
@@ -60,7 +66,7 @@ async function main() {
       );
       out center;
     `)
-  await new Promise(r => setTimeout(r, 2000))
+  await new Promise((r) => setTimeout(r, 2000))
   const locData = await overpassQuery(`
       [out:json][timeout:30];
       node["place"~"suburb|locality|village|town|neighbourhood|hamlet"](${BBOX});
@@ -68,12 +74,12 @@ async function main() {
     `)
 
   const localities = locData.elements
-    .filter(e => e.tags?.name)
-    .map(e => ({ name: e.tags.name, lat: e.lat, lng: e.lon }))
+    .filter((e) => e.tags?.name)
+    .map((e) => ({ name: e.tags.name, lat: e.lat, lng: e.lon }))
   console.log(`  ${localities.length} locality nodes`)
 
   const playgrounds = pgData.elements
-    .map(el => {
+    .map((el) => {
       const lat = el.lat ?? el.center?.lat
       const lng = el.lon ?? el.center?.lon
       if (lat == null || lng == null) return null
@@ -87,10 +93,10 @@ async function main() {
     })
     .filter(Boolean)
 
-  const ways = playgrounds.filter(p => !p.id.startsWith('osm-n'))
-  const deduped = playgrounds.filter(p => {
+  const ways = playgrounds.filter((p) => !p.id.startsWith('osm-n'))
+  const deduped = playgrounds.filter((p) => {
     if (!p.id.startsWith('osm-n')) return true
-    return !ways.some(w => {
+    return !ways.some((w) => {
       const dlat = p.lat - w.lat
       const dlng = (p.lng - w.lng) * Math.cos((p.lat * Math.PI) / 180)
       return dlat * dlat + dlng * dlng < 3.3e-8
@@ -102,4 +108,7 @@ async function main() {
   console.log(`Written to ${OUTPUT_PATH}`)
 }
 
-main().catch(e => { console.error(e.message); process.exit(1) })
+main().catch((e) => {
+  console.error(e.message)
+  process.exit(1)
+})

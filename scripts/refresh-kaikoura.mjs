@@ -11,7 +11,9 @@ const OUTPUT_PATH = join(__dirname, '..', 'public', 'kaikoura.json')
 const BBOX = '-42.44,173.63,-42.37,173.73'
 
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter'
-const OVERPASS_HEADERS = { 'User-Agent': 'playgrounds-aotearoa/1.0 (https://github.com/kahchan/playgrounds-aotearoa)' }
+const OVERPASS_HEADERS = {
+  'User-Agent': 'playgrounds-aotearoa/1.0 (https://github.com/kahchan/playgrounds-aotearoa)',
+}
 
 async function overpassQuery(query) {
   const url = new URL(OVERPASS_URL)
@@ -97,7 +99,9 @@ async function main() {
   })
 
   if (deduped.length < playgrounds.length) {
-    console.log(`  Deduplicated ${playgrounds.length - deduped.length} overlaps → ${deduped.length} total`)
+    console.log(
+      `  Deduplicated ${playgrounds.length - deduped.length} overlaps → ${deduped.length} total`,
+    )
   } else {
     console.log(`  ${deduped.length} playgrounds`)
   }
