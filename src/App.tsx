@@ -211,6 +211,8 @@ function CityMap({ city }: { city: City }) {
         routeFetchState={routeFetchState}
         onSetRouteMode={import.meta.env.VITE_ORS_KEY ? setRouteMode : undefined}
         routeLegs={routeLegs}
+        routeGeoJSON={routeGeoJSON}
+        cityLabel={city.label}
         pinLocation={pinLocation}
         radiusKm={radiusKm}
         onClearPin={handleClearPin}

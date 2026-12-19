@@ -4,11 +4,14 @@ import {
   CaretRight, ArrowDown, ArrowUp, Crosshair,
   ArrowsClockwise, NavigationArrow, Flag, MapPin,
   ArrowBendDownLeft, ArrowBendDownRight, ArrowUDownLeft,
+  DownloadSimple,
 } from '@phosphor-icons/react'
+import type { FeatureCollection, LineString } from 'geojson'
 
 import type { Playground } from '../types'
 import type { RouteMode, LegStat, RouteStep } from '../hooks/useRoute'
 import { haversineKm } from '../lib/geo'
+import { downloadKml } from '../lib/kml'
 import styles from './Sidebar.module.css'
 
 interface Props {
@@ -31,6 +34,8 @@ interface Props {
   routeFetchState?: 'idle' | 'loading' | 'ready' | 'error'
   onSetRouteMode?: (mode: RouteMode) => void
   routeLegs?: LegStat[]
+  routeGeoJSON?: FeatureCollection<LineString> | null
+  cityLabel: string
   pinLocation: { lat: number; lng: number } | null
   radiusKm: number
   onClearPin: () => void
@@ -82,6 +87,8 @@ export default function Sidebar({
   routeFetchState = 'idle',
   onSetRouteMode,
   routeLegs,
+  routeGeoJSON,
+  cityLabel,
   pinLocation,
   radiusKm,
   onClearPin,
@@ -261,9 +268,19 @@ export default function Sidebar({
           <div className={styles.headerRow1}>
             <div className={styles.headerText}>
               <span className={styles.title}>Playgrounds</span>
-              <span className={styles.progress}>
-                {displayCount} {displayLabel}
-              </span>
+              <div className={styles.countRow}>
+                <span className={styles.progress}>
+                  {displayCount} {displayLabel}
+                </span>
+                <button
+                  className={styles.exportBtn}
+                  onClick={() => downloadKml(playgrounds, cityLabel, routeGeoJSON)}
+                  aria-label="Export KML"
+                  title="Export KML"
+                >
+                  <DownloadSimple size={12} />
+                </button>
+              </div>
             </div>
             <div className={styles.headerIcons}>
               <button
