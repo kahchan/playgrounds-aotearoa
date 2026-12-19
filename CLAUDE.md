@@ -29,7 +29,7 @@ Env (`.env.local`, see `.env.example`): `VITE_MAPTILER_KEY`, `VITE_ORS_KEY`.
 - `npm run deploy` — build + push to `gh-pages`
 - `npm run refresh-<city>` / `refresh-all` — regenerate city data (see below)
 
-`npm run build` runs tsc — treat build + lint as the verification gate; there are no tests.
+`bash scripts/check.sh` is the verification gate (lint + build, which runs tsc); CI runs the same script on every PR and push to `main`. There are no tests.
 
 ## Structure
 
