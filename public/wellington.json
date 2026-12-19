@@ -57,7 +57,7 @@
   },
   {
     "id": "wcc-8",
-    "name": "Te Aro Mahana play area equipment",
+    "name": "Te Aro Mahana Play Area",
     "lat": -41.28651849890481,
     "lng": 174.77888041033037,
     "suburb": "Wellington Waterfront",
@@ -252,7 +252,7 @@
     "name": "Grenada Village Play Area",
     "lat": -41.2089062939733,
     "lng": 174.82162701613885,
-    "suburb": "Grenada",
+    "suburb": "Grenada Village",
     "source": "wcc"
   },
   {
@@ -260,7 +260,7 @@
     "name": "Grenada North Park Play Area",
     "lat": -41.18634282252782,
     "lng": 174.8376104418678,
-    "suburb": "Grenada",
+    "suburb": "Grenada North",
     "source": "wcc"
   },
   {
@@ -881,7 +881,7 @@
   },
   {
     "id": "wcc-2920",
-    "name": "Playground 2920",
+    "name": "Kahukura Play Area",
     "lat": -41.31847690455695,
     "lng": 174.78674150854815,
     "suburb": "Newtown",
